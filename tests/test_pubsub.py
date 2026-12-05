@@ -177,5 +177,40 @@ class FunctionalTests(unittest.TestCase):
         self.assertNoWrongDelivery()
 
 
+def assert_all_valid(test: unittest.TestCase) -> None:
+    """Com troca de filtro: toda entrega foi aceita por algum filtro que o assinante
+    tinha até ela (nada indevido)."""
+    for (subscriber, pid), at in PS_METRICS.deliveries.items():
+        test.assertTrue(PS_METRICS.valid(subscriber, PS_METRICS.pubs[pid], at), f"{pid} indevida para {subscriber}")
+
+
+class FilterChangeTests(unittest.TestCase):
+
+    def test_new_filter_replaces_old_and_sends_only_missing(self):
+        """Assinatura nova do mesmo tópico substitui o filtro: o que o filtro novo aceita
+        da fila chega (só uma vez), e o filtro antigo deixa de valer."""
+        run({C3: [(1.0, "sub", ("T1", ["N"])), (20.0, "sub", ("T1", ["C"]))],
+             C7: [(10.0, "pub", ("T1",)), (30.0, "pub", ("T1",))]})
+        before, after = CREATED[(C7, 10.0)]["id"], CREATED[(C7, 30.0)]["id"]
+        arrival = PS_METRICS.deliveries
+        self.assertGreater(arrival[(C3, before)], 20.0)   # só depois do filtro novo (fila antiga)
+        self.assertIn((C3, after), arrival)                # ao vivo, pelo filtro novo
+        self.assertEqual(PS_METRICS.duplicates, 0)
+        self.assertEqual(PS_METRICS.subs[(C3, "T1")]["filter"], ["C"])
+        self.assertEqual(len(PS_METRICS.sub_history[(C3, "T1")]), 2)
+        assert_all_valid(self)
+
+    def test_filter_change_does_not_resend_read_and_drops_old_region(self):
+        """Filtro {C} → {C, N}: a publicação já lida não volta; → {N}: o que vem de C deixa
+        de chegar."""
+        run({C3: [(1.0, "sub", ("T1", ["C"])), (20.0, "sub", ("T1", ["C", "N"])), (40.0, "sub", ("T1", ["N"]))],
+             C7: [(10.0, "pub", ("T1",)), (50.0, "pub", ("T1",))]})
+        read, later = CREATED[(C7, 10.0)]["id"], CREATED[(C7, 50.0)]["id"]
+        self.assertLess(PS_METRICS.deliveries[(C3, read)], 20.0)  # lida com o 1º filtro
+        self.assertEqual(PS_METRICS.duplicates, 0)                 # não reenviada ao trocar o filtro
+        self.assertNotIn((C3, later), PS_METRICS.deliveries)       # região C saiu do filtro
+        assert_all_valid(self)
+
+
 if __name__ == "__main__":
     unittest.main()

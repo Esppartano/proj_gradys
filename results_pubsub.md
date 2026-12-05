@@ -2,33 +2,33 @@
 
 | Métrica | Valor | Descrição |
 | :--- | :---: | :--- |
-| MDR (%) | 97.67 | Publicações que chegaram a TODOS os assinantes elegíveis / publicações com ao menos um elegível × 100. |
-| Fora de ordem (%) | 0.12 | Entregas que chegaram depois de uma publicação mais nova do mesmo autor, no mesmo tópico, para o mesmo assinante / entregues × 100. |
-| Latência média (s) | 19.10 | Da publicação à entrega, só publicações posteriores à assinatura (ao vivo). Inclui o tempo que a publicação de um satélite espera nele até acoplar e o que a entrega a um satélite espera até ele acoplar. |
-| Latência p95 (s) | 41.15 | Percentil 95 da latência ao vivo. |
-| Latência p99 (s) | 61.95 | Percentil 99 da latência ao vivo. |
+| MDR (%) | 98.61 | Publicações que chegaram a TODOS os assinantes elegíveis / publicações com ao menos um elegível × 100. |
+| Fora de ordem (%) | 0.10 | Entregas que chegaram depois de uma publicação mais nova do mesmo autor, no mesmo tópico, para o mesmo assinante / entregas devidas (as que algum filtro do assinante aceitava) × 100. |
+| Latência média (s) | 16.02 | Da publicação à entrega, só entregas ao vivo: o filtro vigente quando a publicação foi criada já a aceitava e nenhum filtro seguinte, até a entrega, a recusou. Inclui o tempo que a publicação de um satélite espera nele até acoplar e o que a entrega a um satélite espera até ele acoplar. |
+| Latência p95 (s) | 41.14 | Percentil 95 da latência ao vivo. |
+| Latência p99 (s) | 61.94 | Percentil 99 da latência ao vivo. |
 | Recuperação após falha, média (s) | 0.19 | Entre as falhas recuperadas: do fim da falha até todo o Core ter de novo rota aos outros 8 nós, o PSPeer mais próximo de antes e as linhas de satélite iguais ao estado real (amostras a cada 0,1 s). |
 | Recuperação após falha, máx. (s) | 0.30 | Pior caso da linha anterior. |
 | Falhas recuperadas | 119 | Falhas recuperadas em até 10 s (de `Falhas de core`). |
 | Falhas de core | 119 | Janelas em que um nó do Core ficou incomunicável (1 s a cada 30 s) e cuja medição coube na simulação (terminou até 10 s antes do fim ou recuperou antes). |
-| Publicações | 2616 | Publicações criadas: Core (sorteio a cada PS_INTERVAL s) e satélites (uma por sensor encontrado em cada viagem). |
+| Publicações | 2597 | Publicações criadas: Core (sorteio a cada PS_INTERVAL s) e satélites (uma por sensor encontrado em cada viagem). |
 | Publicações de satélites | 1398 | Das publicações, as de satélites (sensor par → T2, ímpar → T1). |
-| Publicações com assinante elegível | 2616 | Base do MDR: publicações com ao menos um assinante cujo filtro contém a região delas. |
-| Assinaturas | 26 | Assinaturas criadas (cada nó assina cada tópico no máximo uma vez). |
-| Entregas esperadas | 22241 | Pares (assinante, publicação): o assinante assina o tópico com filtro que contém a região da publicação (inclusive a fila anterior à assinatura); nunca ao próprio autor. |
-| Entregues | 22059 | Entregas esperadas que chegaram. |
-| Taxa por par (%) | 99.18 | Entregues / esperadas × 100. |
-| Falsos positivos | 0 | Entregas que a regra não exigia (filtro ou tópico errado). |
-| Duplicadas | 0 | Cópias extras da mesma publicação no mesmo assinante (descartadas por ele). |
-| Entregas ao vivo | 17377 | Entregas de publicações posteriores à assinatura (base da latência). |
-| Entregas da fila antiga | 4682 | Entregas de publicações anteriores à assinatura. |
-| Latência da fila antiga (s) | 6.88 | Da assinatura à entrega, para a fila antiga (média). |
-| Saltos médios | 5.35 | Transmissões de rádio do autor ao PSPeer, entre PSPeers (sync) e do PSPeer ao assinante. |
-| Convergência de assinatura (s) | 5.278 | Da criação da assinatura até os 3 PSPeers a conhecerem (média). Inclui o tempo até o satélite acoplar. |
-| Assinaturas não sincronizadas | 0 | Assinaturas que algum PSPeer nunca conheceu (sync perdido numa falha; sem retransmissão). |
-| Vazão (entregas/min) | 367.6 | Entregues por minuto simulado. |
-| Tx dados | 9811 | Pacotes de dados: pedidos ao PSPeer, entregas aos assinantes e dados do SwCore até os satélites. |
-| Tx controle | 21190 | Pacotes de controle: atualizações e pedidos da RT de satélites do SwCore, confirmações de upload e syncs entre PSPeers. Beacons de enlace (inclusive os que levam a RT do Core) ficam de fora, como no T1. |
+| Publicações com assinante elegível | 2597 | Base do MDR: publicações com ao menos um assinante cujo último filtro do tópico contém a região delas. |
+| Assinaturas | 2666 | Assinaturas criadas (a cada PS_INTERVAL s, chance PS_SUBSCRIBE_PROB por nó; a do mesmo tópico substitui o filtro anterior). |
+| Entregas esperadas | 16862 | Pares (assinante, publicação): o último filtro do assinante para o tópico contém a região da publicação (inclusive a fila anterior à assinatura); nunca ao próprio autor. |
+| Entregues | 16768 | Entregas esperadas que chegaram. |
+| Taxa por par (%) | 99.44 | Entregues / esperadas × 100. |
+| Entregas indevidas | 0 | Entregas que nenhum filtro que o assinante teve para o tópico (até a entrega) aceitava. |
+| Duplicadas | 7 | Cópias extras da mesma publicação no mesmo assinante (descartadas por ele). |
+| Entregas ao vivo | 14621 | Entregas ao vivo (ver Latência média): base da latência. |
+| Entregas da fila antiga | 16026 | Entregas devidas que não são ao vivo: o filtro da criação não a aceitava, ou algum filtro seguinte (até a entrega) a recusou. |
+| Latência da fila antiga (s) | 6.08 | Da última vez que o assinante passou a aceitar a publicação até a entrega (média). |
+| Saltos médios | 5.45 | Transmissões de rádio do autor ao PSPeer, entre PSPeers (sync) e do PSPeer ao assinante. |
+| Convergência de assinatura (s) | 5.844 | Da criação da última assinatura de cada (assinante, tópico) até os 3 PSPeers a conhecerem (média). Inclui o tempo até o satélite acoplar. |
+| Assinaturas não sincronizadas | 0 | Últimas assinaturas de cada (assinante, tópico) que algum PSPeer nunca conheceu (sync perdido numa falha; sem retransmissão). |
+| Vazão (entregas/min) | 510.8 | Entregas devidas por minuto simulado. |
+| Tx dados | 12672 | Pacotes de dados: pedidos ao PSPeer, entregas aos assinantes e dados do SwCore até os satélites. |
+| Tx controle | 37870 | Pacotes de controle: atualizações e pedidos da RT de satélites do SwCore, confirmações de upload e syncs entre PSPeers. Beacons de enlace (inclusive os que levam a RT do Core) ficam de fora, como no T1. |
 
 ## Energia (extra, não exigida pelo enunciado)
 
@@ -53,35 +53,35 @@ Critério de medição (extra; o enunciado do T2 não pede energia):
 
 | Papel (nós) | E protocolo | E enlace | E coleta | E total | Tx / Rx protocolo | Distância (m) | Em movimento (s) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| PSPeer (3) | 7122 | 38305 | 0 | 45427 | 5119 / 4006 | 15757 | 3596 |
-| Core (não PSPeer) (6) | 4988 | 35000 | 0 | 39988 | 2458 / 5062 | 15464 | 3595 |
-| Satélite (4) | 436 | 21982 | 900 | 23319 | 225 / 422 | 9568 | 1914 |
+| PSPeer (3) | 11737 | 38304 | 0 | 50041 | 7932 / 7609 | 15757 | 3596 |
+| Core (não PSPeer) (6) | 8921 | 34999 | 0 | 43920 | 4285 / 9272 | 15464 | 3595 |
+| Satélite (4) | 714 | 21982 | 900 | 23596 | 259 / 910 | 9568 | 1914 |
 | Sensor (12) | 1 | 7872 | 600 | 8473 | 0 / 1 | 0 | 0 |
 
 ### Por nó
 
 | Nó | E protocolo | E enlace | E coleta | E total | Tx / Rx protocolo | Distância (m) | Em movimento (s) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| C1 (PSPeer) | 8603 | 36444 | 0 | 45048 | 6198 / 4810 | 9610 | 3600 |
-| C2 (Core (não PSPeer)) | 5988 | 36455 | 0 | 42442 | 2994 / 5987 | 8130 | 3596 |
-| C3 (Core (não PSPeer)) | 5540 | 36502 | 0 | 42041 | 2943 / 5193 | 12386 | 3595 |
-| C4 (PSPeer) | 6014 | 39784 | 0 | 45797 | 4248 / 3531 | 18824 | 3596 |
-| C5 (Core (não PSPeer)) | 3092 | 32140 | 0 | 35232 | 1366 / 3451 | 25866 | 3595 |
-| C6 (Core (não PSPeer)) | 6192 | 36418 | 0 | 42611 | 2978 / 6429 | 8130 | 3596 |
-| C7 (Core (não PSPeer)) | 5788 | 36366 | 0 | 42154 | 3028 / 5519 | 12391 | 3594 |
-| C8 (PSPeer) | 6749 | 38686 | 0 | 45436 | 4910 / 3678 | 18835 | 3593 |
-| C9 (Core (não PSPeer)) | 3331 | 32116 | 0 | 35446 | 1436 / 3790 | 25879 | 3592 |
-| S1 (Satélite) | 418 | 22052 | 900 | 23370 | 217 / 403 | 9532 | 1906 |
-| S2 (Satélite) | 444 | 21916 | 901 | 23262 | 234 / 421 | 9612 | 1922 |
-| S3 (Satélite) | 429 | 22046 | 900 | 23374 | 213 / 432 | 9542 | 1908 |
-| S4 (Satélite) | 453 | 21916 | 900 | 23270 | 236 / 434 | 9587 | 1917 |
-| X13 (Sensor) | 2 | 10426 | 720 | 11148 | 0 / 4 | 0 | 0 |
+| C1 (PSPeer) | 12770 | 36446 | 0 | 49216 | 7799 / 9943 | 9610 | 3600 |
+| C2 (Core (não PSPeer)) | 10916 | 36456 | 0 | 47372 | 5574 / 10684 | 8131 | 3596 |
+| C3 (Core (não PSPeer)) | 10828 | 36500 | 0 | 47329 | 5545 / 10567 | 12386 | 3595 |
+| C4 (PSPeer) | 11228 | 39782 | 0 | 51010 | 8021 / 6415 | 18824 | 3596 |
+| C5 (Core (não PSPeer)) | 5058 | 32139 | 0 | 37196 | 1708 / 6699 | 25866 | 3595 |
+| C6 (Core (não PSPeer)) | 10794 | 36418 | 0 | 47212 | 5545 / 10499 | 8130 | 3596 |
+| C7 (Core (não PSPeer)) | 10865 | 36365 | 0 | 47230 | 5576 / 10578 | 12391 | 3594 |
+| C8 (PSPeer) | 11211 | 38684 | 0 | 49896 | 7977 / 6468 | 18835 | 3593 |
+| C9 (Core (não PSPeer)) | 5064 | 32114 | 0 | 37178 | 1762 / 6604 | 25879 | 3592 |
+| S1 (Satélite) | 702 | 22052 | 900 | 23653 | 257 / 889 | 9532 | 1906 |
+| S2 (Satélite) | 713 | 21916 | 901 | 23530 | 250 / 926 | 9612 | 1922 |
+| S3 (Satélite) | 727 | 22045 | 900 | 23672 | 270 / 914 | 9542 | 1908 |
+| S4 (Satélite) | 714 | 21916 | 900 | 23530 | 258 / 912 | 9587 | 1917 |
+| X13 (Sensor) | 2 | 10425 | 720 | 11147 | 0 / 4 | 0 | 0 |
 | X14 (Sensor) | 0 | 9546 | 720 | 10266 | 0 / 0 | 0 | 0 |
 | X15 (Sensor) | 0 | 3705 | 359 | 4064 | 0 / 0 | 0 | 0 |
 | X16 (Sensor) | 0 | 10317 | 720 | 11037 | 0 / 0 | 0 | 0 |
 | X17 (Sensor) | 0 | 9540 | 720 | 10260 | 0 / 0 | 0 | 0 |
 | X18 (Sensor) | 0 | 3736 | 362 | 4098 | 0 / 0 | 0 | 0 |
-| X19 (Sensor) | 6 | 10414 | 720 | 11140 | 0 / 11 | 0 | 0 |
+| X19 (Sensor) | 6 | 10414 | 720 | 11139 | 0 / 11 | 0 | 0 |
 | X20 (Sensor) | 0 | 9546 | 720 | 10266 | 0 / 0 | 0 | 0 |
 | X21 (Sensor) | 0 | 3678 | 359 | 4037 | 0 / 0 | 0 | 0 |
 | X22 (Sensor) | 0 | 10316 | 720 | 11036 | 0 / 0 | 0 | 0 |

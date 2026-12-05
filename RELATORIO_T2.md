@@ -17,8 +17,9 @@ em V do T1, em duas camadas, como pede o enunciado:
 Requisitos atendidos:
 
 - os 13 nós (Core e satélites) assinam os tópicos fixos **T1** e **T2** ao
-  longo da missão; o Core publica ao acaso e os satélites publicam ao encontrar
-  sensores (par → T2, ímpar → T1);
+  longo de toda a missão (uma assinatura nova do mesmo tópico troca o filtro); o
+  Core publica ao acaso e os satélites publicam ao encontrar sensores (par → T2,
+  ímpar → T1);
 - **filtro pela região de origem**: N, E, S, W (eixo do satélite) ou C (Core);
 - **fila do tópico**: quem assina recebe todas as mensagens do tópico desde a
   criação, respeitando o filtro; ao voltar e pedir de novo, só as não lidas;
@@ -96,17 +97,27 @@ do Core não guardam estado de Pub/Sub.
 
 | Quem | Assina | Publica |
 |---|---|---|
-| **Nó do Core** (região C) | A cada 5 s, 1% de chance de assinar um tópico que ainda não assina, com filtro sorteado (subconjunto não vazio de {N, E, S, W, C}) | A cada 5 s, 20% de chance, tópico sorteado |
-| **Satélite** (região do eixo) | Igual; a assinatura feita longe do Core vai no próximo acoplamento | Ao **encontrar um sensor**: sensor par → T2, ímpar → T1. Uma publicação por sensor a cada viagem (entre dois desacoplamentos). A publicação nasce no encontro e espera no satélite até ele acoplar. |
+| **Nó do Core** (região C) | A cada 5 s, 30% de chance de uma assinatura nova: tópico sorteado (T1 ou T2) e filtro sorteado (subconjunto não vazio de {N, E, S, W, C}) | A cada 5 s, 20% de chance, tópico sorteado |
+| **Satélite** (região do eixo) | Igual; a assinatura feita longe do Core vai no próximo acoplamento (só a mais recente de cada tópico) | Ao **encontrar um sensor**: sensor par → T2, ímpar → T1. Uma publicação por sensor a cada viagem (entre dois desacoplamentos). A publicação nasce no encontro e espera no satélite até ele acoplar. |
 
-Cada nó assina cada tópico no máximo uma vez, com filtro fixo.
+Uma assinatura nova de um tópico que o nó já assina **substitui o filtro
+anterior**, como no repositório de referência (routing-ricardo). Assim surgem
+assinaturas novas até o fim do tráfego (58 min): 2666 em 60 min, cerca de 450 a
+cada 10 min.
 
 ### 4.3 Entrega
 
 | Assinante | Como recebe |
 |---|---|
-| **Nó do Core** | O PSPeer que recebeu a assinatura dele vira o seu **PSPeer de casa**. Ao receber a assinatura, a casa manda a fila do tópico desde a criação, num lote, em ordem; depois, cada publicação nova que chega à sua fila (do cliente ou por sync). Cada par (assinante, publicação) tem um só remetente. |
-| **Satélite** | Ao acoplar, **solicita** as não lidas ao PSPeer mais próximo do hub, enviando as suas assinaturas e o que já leu. O PSPeer responde com as publicações da fila que passam no filtro e ainda não foram lidas. A resposta vai pelo SwCore do professor, que a guarda no Core se o satélite já tiver saído. |
+| **Nó do Core** | O PSPeer que recebeu a assinatura dele vira o seu **PSPeer de casa**. O pedido de assinatura leva o que o nó já leu no tópico. A casa manda, num lote e em ordem, a fila do tópico desde a criação que passa no filtro e ainda não foi lida; depois, cada publicação nova que chega à sua fila (do cliente ou por sync). Ao trocar o filtro, chega só o que falta pelo filtro novo. Se a assinatura nova cair em outro PSPeer, ele vira a casa, e o antigo deixa de ser ao receber o sync. |
+| **Satélite** | Ao acoplar, **solicita** as não lidas ao PSPeer mais próximo do hub, enviando a assinatura mais recente de cada tópico e o que já leu. O PSPeer responde com as publicações da fila que passam no filtro e ainda não foram lidas, menos o que mandou a ele nos últimos 2 s (um 2º pedido no mesmo contato, por uma assinatura feita acoplado, chega antes de a 1ª resposta ser lida). A resposta vai pelo SwCore do professor, que a guarda no Core se o satélite já tiver saído. |
+
+Cada par (assinante, publicação) tem um só remetente. A exceção é quando o sync
+de uma troca de casa se perde numa falha (sem retransmissão): até a próxima
+assinatura do mesmo tópico, as duas casas empurram, e o assinante descarta a
+cópia. É a causa provável das 7 duplicadas em 60 min; não separei por causa, e
+um envio que ficou esperando rota durante uma falha também pode chegar depois de
+a fila antiga ser reenviada.
 
 ### 4.4 Mensagens
 
@@ -174,17 +185,22 @@ métricas de recuperação da seção 6 entram na tabela):
 
 ## 6. Métricas
 
-Definidas em `src/pubsub.py` (`PubSubMetrics`), sobre um gabarito global:
-o assinante *s* deve receber a publicação *p* se assina o tópico de *p* com
-filtro que contém a região de *p* e não é o autor. Isso vale **inclusive** para
-publicações anteriores à assinatura (fila desde a criação).
+Definidas em `src/pubsub.py` (`PubSubMetrics`), sobre um gabarito global,
+como no repositório de referência:
+- **Deve receber:** o assinante *s* deve receber a publicação *p* se o
+  **último** filtro de *s* para o tópico de *p* contém a região de *p* e *s*
+  não é o autor. Isso vale **inclusive** para publicações anteriores à
+  assinatura (fila desde a criação).
+- **Entrega indevida:** só é indevida a entrega que **nenhum** filtro que *s*
+  teve para o tópico, até a entrega, aceitava. Uma entrega feita pelo filtro
+  anterior não é erro.
 
 | Métrica do enunciado | Definição adotada |
 |---|---|
 | **MDR** | % das publicações que chegaram a **todos** os assinantes elegíveis. Só entram publicações com ao menos um elegível. A taxa por par (assinante, publicação) vai à parte. |
-| **Fora de ordem** | % das entregas que chegam depois de uma publicação mais nova do mesmo autor, no mesmo tópico, para o mesmo assinante. As filas de tópicos diferentes são independentes. |
-| **Latência ponta a ponta** | Da publicação à entrega (média, p95 e p99), só para publicações **posteriores** à assinatura. A fila antiga mediria a idade do tópico, não a notificação; ela é medida da assinatura à entrega, à parte. |
-| **Recuperação após falha** | Do fim da falha até, ao mesmo tempo, todo o Core ter rota aos outros 8 nós, o mesmo PSPeer mais próximo de antes e as linhas de satélite iguais ao estado real. Amostrada na verificação de RT que C1 já faz a cada 0,1 s (nenhum evento a mais; um evento extra muda a ordem dos simultâneos no GrADySim). Acima de 10 s, conta como não recuperada. O estado das assinaturas tem métricas próprias: convergência e assinaturas nunca sincronizadas. |
+| **Fora de ordem** | % das entregas devidas que chegam depois de uma publicação mais nova do mesmo autor, no mesmo tópico, para o mesmo assinante. As filas de tópicos diferentes são independentes. |
+| **Latência ponta a ponta** | Da publicação à entrega (média, p95 e p99), só para entregas **ao vivo**: o filtro vigente quando a publicação foi criada já a aceitava e nenhum filtro seguinte, até a entrega, a recusou. As demais são da fila antiga e contam da última vez que o assinante passou a aceitar a publicação, medidas à parte. Contar a fila antiga desde a publicação mediria a idade do tópico e as idas e vindas do filtro, não a notificação. |
+| **Recuperação após falha** | Do fim da falha até, ao mesmo tempo, todo o Core ter rota aos outros 8 nós, o mesmo PSPeer mais próximo de antes e as linhas de satélite iguais ao estado real. Amostrada na verificação de RT que C1 já faz a cada 0,1 s (nenhum evento a mais; um evento extra muda a ordem dos simultâneos no GrADySim). Acima de 10 s, conta como não recuperada. O estado das assinaturas tem métricas próprias: convergência e assinaturas nunca sincronizadas, sobre a última assinatura de cada (assinante, tópico). |
 
 Energia não é pedida no T2: fica fora das métricas do enunciado e é medida à
 parte, por nó (seção 7.1).
@@ -198,42 +214,50 @@ falha" usa `CORE_FAILURE = False`, com a mesma carga.
 
 | Métrica | Com falha | Sem falha |
 |---|---|---|
-| **MDR** | **97,67%** | **100%** |
-| **Fora de ordem** | **0,12%** | **0%** |
-| **Latência média / p95 / p99** | **19,10 / 41,15 / 61,95 s** | **18,86 / 41,15 / 61,95 s** |
+| **MDR** | **98,61%** | **100%** |
+| **Fora de ordem** | **0,10%** | **0%** |
+| **Latência média / p95 / p99** | **16,02 / 41,14 / 61,94 s** | **15,83 / 41,14 / 61,94 s** |
 | **Recuperação após falha (média / máx.)** | **0,19 / 0,30 s** (119/119) | — |
-| Publicações (Core / satélites) | 2616 (1218 / 1398) | 2616 (1218 / 1398) |
-| Assinaturas | 26 | 26 |
-| Entregas esperadas / entregues | 22241 / 22059 | 22241 / 22241 |
-| Taxa por par | 99,18% | 100% |
-| Falsos positivos / duplicadas | 0 / 0 | 0 / 0 |
-| Entregas ao vivo / da fila antiga | 17377 / 4682 | 17522 / 4719 |
-| Latência da fila antiga (desde a assinatura) | 6,88 s | 6,74 s |
-| Saltos médios | 5,35 | — |
-| Convergência de assinatura | 5,28 s (0 não sincronizadas) | — |
-| Tx dados / Tx controle | 9811 / 21190 | 9862 / 19634 |
+| Publicações (Core / satélites) | 2597 (1199 / 1398) | 2597 (1199 / 1398) |
+| Assinaturas | 2666 | 2666 |
+| Entregas esperadas (pelo último filtro) / entregues | 16862 / 16768 | 16862 / 16862 |
+| Taxa por par | 99,44% | 100% |
+| Indevidas / duplicadas | 0 / 7 | 0 / 0 |
+| Entregas ao vivo / da fila antiga | 14621 / 16026 | 14763 / 16095 |
+| Latência da fila antiga | 6,08 s | 5,77 s |
+| Saltos médios | 5,45 | 5,45 |
+| Convergência de assinatura | 5,84 s (0 não sincronizadas) | 5,84 s |
+| Tx dados / Tx controle (dos quais sync) | 12672 / 37870 (28427) | 12696 / 36539 (28875) |
+
+As entregas ao vivo e da fila antiga somam mais que as esperadas porque contam
+também o que foi entregue por um filtro que depois mudou.
 
 **Latência ao vivo por tipo** (com falha):
 
 | Assinante ← autor | Entregas | Média | p95 | Saltos |
 |---|---|---|---|---|
-| Core ← Core | 4799 | 0,04 s | 0,07 s | 3,94 |
-| Core ← satélite | 7920 | 26,44 s | 32,18 s | 5,71 |
-| Satélite ← Core | 2842 | 16,01 s | 33,14 s | 5,65 |
-| Satélite ← satélite | 1816 | 42,24 s | 62,13 s | 7,36 |
+| Core ← Core | 5489 | 0,07 s | 0,08 s | 4,31 |
+| Core ← satélite | 5270 | 26,10 s | 32,18 s | 5,67 |
+| Satélite ← Core | 2354 | 14,57 s | 32,94 s | 5,67 |
+| Satélite ← satélite | 1508 | 41,11 s | 62,13 s | 7,34 |
 
-**Falhas durante acoplamentos** (`FAILURE_OFFSET = 3,5`, 20 min): recuperação
-de 0,67 s em média, máximo 2,9 s, 39/39.
+**Falhas durante acoplamentos** (`FAILURE_OFFSET = 3,5`, 20 min; medido com a
+versão de filtro fixo, mas a recuperação mede só as rotas): 0,67 s em média,
+máximo 2,9 s, 39/39.
 
-**Exemplo** (`p11_31`, com falha): em 300,1 s, S3 (oeste) passa pelo sensor
-X19 (ímpar) e publica em T1. A publicação espera em S3 até o acoplamento e
-chega a C3 e C5 em 332,0 s (31,9 s, quase todo de espera no satélite). Os
-outros assinantes elegíveis a recebem pela fila antiga, quando assinam:
+**Exemplo** (`p11_47`, com falha): em 300,1 s, S3 (oeste) passa pelo sensor
+X19 (ímpar) e publica em T1. A publicação espera em S3 até o acoplamento.
 
-- C6, C2, C7, C8 e C4 a recebem em menos de 0,1 s após assinar;
-- S2 assinou já acoplado (521,5 s): a assinatura disparou uma nova solicitação,
-  e a resposta chegou no mesmo acoplamento (521,6 s);
-- S1 e S4 assinaram longe do Core e a receberam no acoplamento seguinte.
+- **Ao vivo:** C3, C5, C6 e C7 a recebem entre 332,05 e 332,11 s (cerca de 32 s,
+  quase tudo espera no satélite). S4 a recebe em 347,1 s, no acoplamento dele.
+- **Fila antiga, depois de S3 acoplar:** C1, C9, C2 e C4 passam a aceitar a
+  região W ao trocar o filtro e a recebem até 0,1 s depois. S2 troca o filtro
+  acoplado e a recebe 0,04 s depois.
+- **Fila antiga, antes de S3 acoplar:** C8 (322,98 s) e S1 (323,31 s) trocaram o
+  filtro antes de a publicação chegar ao Core. C8 a recebe junto com os outros
+  (332,10 s). S1 a recebe no acoplamento seguinte ao de S3 (362,06 s).
+- **Elegibilidade:** pelo último filtro, 8 nós deviam recebê-la, e os 8
+  receberam; os outros 4 a receberam por um filtro que depois mudou.
 
 ### 7.1 Energia (extra, não exigida pelo enunciado)
 
@@ -254,19 +278,19 @@ do enunciado. Está em `results_pubsub.md`, por papel e por nó.
 
 | Papel (nós) | E protocolo | E enlace | E coleta | E total | Tx / Rx protocolo | Distância | Em movimento |
 |---|---|---|---|---|---|---|---|
-| PSPeer (3) | 7122 | 38305 | 0 | 45427 | 5119 / 4006 | 15,8 km | 3596 s |
-| Core, não PSPeer (6) | 4988 | 35000 | 0 | 39988 | 2458 / 5062 | 15,5 km | 3595 s |
-| Satélite (4) | 436 | 21982 | 900 | 23319 | 225 / 422 | 9,6 km | 1914 s |
+| PSPeer (3) | 11737 | 38304 | 0 | 50041 | 7932 / 7609 | 15,8 km | 3596 s |
+| Core, não PSPeer (6) | 8921 | 34999 | 0 | 43920 | 4285 / 9272 | 15,5 km | 3595 s |
+| Satélite (4) | 714 | 21982 | 900 | 23596 | 259 / 910 | 9,6 km | 1914 s |
 | Sensor (12) | 1 | 7872 | 600 | 8473 | 0 / 1 | 0 | 0 |
 
-- **O enlace domina a comunicação:** 81–91% da energia de rádio de cada nó do Core
+- **O enlace domina a comunicação:** 74–86% da energia de rádio de cada nó do Core
   é de enlace, quase toda dos beacons a cada 0,2 s, que levam a RT do Core (o
   resto são beacons disparados por mudança de rota, beacons de satélites ouvidos
   pelas pontas e o handshake de acoplamento).
 - **Ser PSPeer custa:**
-  - **Energia de protocolo:** cerca de 43% a mais que nos demais nós do Core (7122 contra 4988).
-  - **Energia total:** cerca de 14% a mais (45427 contra 39988).
-  - **Distribuição do custo:** o PSPeer transmite mais (respostas, entregas e syncs: 5119 transmissões contra 2458), enquanto os nós internos de repasse (C2, C3, C6, C7) recebem mais, porque ouvem os dois lados do sync. As pontas C5 e C9 são os nós do Core que menos gastam.
+  - **Energia de protocolo:** cerca de 32% a mais que nos demais nós do Core (11737 contra 8921).
+  - **Energia total:** cerca de 14% a mais (50041 contra 43920).
+  - **Distribuição do custo:** o PSPeer transmite mais (respostas, entregas e syncs: 7932 transmissões contra 4285), enquanto os nós internos de repasse (C2, C3, C6, C7) recebem mais, porque ouvem os dois lados do sync. As pontas C5 e C9 são os nós do Core que menos gastam.
 - **Voo:**
   - **Core:** está sempre em movimento, girando. A distância cresce com o raio de rotação: C2 e C6 andam 8,1 km; as pontas C5 e C9, 25,9 km.
   - **Satélites:** passam 53% do tempo em movimento (o resto, esperando ou acoplados) e percorrem cerca de 9,6 km.
@@ -275,28 +299,32 @@ do enunciado. Está em `results_pubsub.md`, por papel e por nó.
 
 ## 8. Discussão
 
-- **Onde se perde (MDR 97,67%):**
-  - **Publicações do Core:** 94,99% chegam a todos.
+- **Onde se perde (MDR 98,61%):**
+  - **Publicações do Core:** 97,00% chegam a todos.
     - **Mecanismo provável** (não separei as perdas por causa): uma publicação feita durante uma falha não atravessa o nó caído. O pedido ao PSPeer pode ir para o vizinho em falha antes de a rota ser refeita (até 0,4 s), ou o sync se perde do outro lado do V.
   - **Publicações de satélites:** 100% chegam a todos.
     - **Causa:** efeito do cenário, não do protocolo. Os satélites só entregam ao acoplar, e no cenário padrão nenhum acoplamento coincide com uma falha (seção 5).
-  - **Sem falha:** MDR de 100%, sem falsos positivos e sem duplicatas.
+  - **Sem falha:** MDR de 100%, sem entregas indevidas e sem duplicatas.
+  - **Duplicadas (7, com falha):** causa provável, duas casas ao mesmo tempo
+    quando o sync de uma troca de casa se perde numa falha (seção 4.3).
 - **A latência é dos satélites, não do Pub/Sub:**
-  - **Entre nós do Core:** 0,04 s.
+  - **Entre nós do Core:** 0,07 s.
   - **Com satélites:** a mensagem espera o satélite autor voltar (até ~32 s) e/ou o satélite assinante acoplar.
-  - **Satélite → satélite:** soma as duas esperas (42 s em média).
+  - **Satélite → satélite:** soma as duas esperas (41 s em média).
   - **p99 (62 s):** são esses casos.
   - **Conclusão:** com rádio de 30 m e satélites que só falam acoplados, nenhum desenho entrega antes do acoplamento.
 - **Fora de ordem:**
   - **Sem falha, 0%:** o lote por viagem e a fila em ordem de criação garantem a ordem.
-  - **Com falha, 0,12%:** uma publicação cujo sync se perdeu chega depois por outro caminho (outro PSPeer, numa solicitação de satélite). É o efeito de "roteamento alterado durante a propagação" que o enunciado descreve.
+  - **Com falha, 0,10%:** uma publicação cujo sync se perdeu chega depois por outro caminho: outro PSPeer, numa solicitação de satélite ou na fila antiga de um assinante do Core que trocou de casa. É o efeito de "roteamento alterado durante a propagação" que o enunciado descreve.
 - **Recuperação de 0,19 s:**
   - **O que domina:** o tempo de os vizinhos voltarem a se ouvir e trocarem caminhos nos beacons.
   - **Falha durante acoplamento (até 2,9 s):** o hub que volta ainda ouve, por alguns segundos, o satélite que saiu durante a falha. A linha "direct" só cai quando ele sai do alcance. A entrega não se perde, porque o satélite ainda está ao alcance e aceita.
 - **Custo:**
-  - **Controle:** o sync domina, com 11747 dos 21190 pacotes. Cada mudança percorre o Core inteiro, em cerca de 7 transmissões. É o preço de manter 3 cópias completas sem retransmissão.
+  - **Controle:** o sync domina, com 28427 dos 37870 pacotes (75%). Cada mudança percorre o Core inteiro, em cerca de 7 transmissões. É o preço de manter 3 cópias completas sem retransmissão; com assinaturas novas a cada sorteio, há muito mais mudanças a sincronizar.
+  - **Lista de lidas:** o pedido de assinatura do Core e a solicitação do satélite levam os ids já lidos. Ela cresce com a missão (até cerca de 2200 ids, ou 23 KB, num pedido de satélite em 60 min). No simulador não há limite de tamanho de pacote; num rádio real, seria preciso compactá-la (por exemplo, a maior sequência lida de cada autor).
   - **Dados:** o PSPeer de casa fica a ≤ 1 salto dos assinantes do Core.
-- **PSPeer de casa × dono da publicação** (medido antes dos sensores, mesma carga do Core):
+- **Troca de filtro:** com filtro fixo, as assinaturas paravam aos 34 min (26 no total), o que contrariava o enunciado ("de tempos em tempos devem surgir novas assinaturas"). Com a troca, o MDR foi de 97,67% para 98,61%. As duas execuções não têm a mesma carga (os sorteios mudam: 22241 contra 16862 pares esperados), então a diferença não mede só o efeito da troca.
+- **PSPeer de casa × dono da publicação** (medido antes dos sensores e da troca de filtro, mesma carga do Core):
   - **Desenho alternativo:** o PSPeer que recebe a publicação a empurra.
   - **Prós do alternativo:** sobrevive melhor a uma falha no momento da publicação (MDR 99,43% contra 98,65%).
   - **Contras do alternativo:**
@@ -308,7 +336,7 @@ do enunciado. Está em `results_pubsub.md`, por papel e por nó.
 
 ## 9. Testes funcionais (`tests/test_pubsub.py`)
 
-`python -m unittest tests.test_pubsub -v`: 6 testes, cerca de 10 s. Cada um
+`python -m unittest tests.test_pubsub -v`: 8 testes, cerca de 17 s. Cada um
 roda 150 s simulados sem falha, com as assinaturas e publicações aleatórias
 desligadas e um roteiro fixo.
 
@@ -320,8 +348,12 @@ desligadas e um roteiro fixo.
 | TF04 | C8 e S2 assinam T1; C2 publica | os dois recebem |
 | TF05 | C6 assina T2 {E} aos 40 s | recebe o que S1 publicou antes (sensor par) |
 | TF06 | S3 assina T1; C2 publica aos 5 e aos 45 s | 1º acoplamento: só a 1ª; S3 longe aos 45 s; 2º acoplamento: só a 2ª; depois, nada |
+| Troca de filtro 1 | C3 assina T1 {N} e, aos 20 s, {C}; C7 publica aos 10 e aos 30 s | a 1ª chega só depois do filtro novo (fila antiga); a 2ª chega; sem duplicata |
+| Troca de filtro 2 | C3: {C} → {C, N} aos 20 s → {N} aos 40 s; C7 publica aos 10 e aos 50 s | a 1ª, já lida, não volta ao trocar o filtro; a 2ª (região C) não chega |
 
-Todos verificam também que ninguém recebeu nada indevido nem em dobro. Os
+Todos verificam também que ninguém recebeu nada indevido (nos de troca de
+filtro, nada que algum filtro do assinante, até a entrega, não aceitasse) nem em
+dobro. Os
 testes pegam erros de propósito: com o PSPeer ignorando o filtro ao entregar
 aos assinantes do Core, TF01–TF05 falham; ignorando a lista de lidas, TF02, TF04
 e TF06 falham.
@@ -335,11 +367,11 @@ e TF06 falham.
 | "SwCore fornecido pelo professor, só reutilizar" | Cópia do arquivo original; integração num adaptador, sem mudar a lógica |
 | "Multicast de sincronização [...] sem retransmissão" | Inundação pelo Core, cada nó repassa uma vez; sem reenvio nem ACK |
 | "Mudanças (novas assinaturas)" e "cópias completas dos tópicos e assinaturas" | O sync leva assinaturas e publicações novas |
-| "Recebe todas as mensagens da fila desde que foi criado" | Fila completa ao assinar; gabarito e latência tratam a fila antiga à parte |
+| "Recebe todas as mensagens da fila desde que foi criado" | Fila completa ao assinar; o gabarito a inclui, e a latência a mede à parte |
 | "Ao retornar e solicitar, só as não lidas" | O satélite solicita a cada acoplamento, com a lista do que já leu |
 | "Encontrar um sensor" | Uma vez por sensor a cada viagem; os sensores perto do ponto de acoplamento ficam ao alcance durante a espera |
 | Momento da publicação do satélite | O encontro com o sensor; a latência inclui o tempo até acoplar |
-| Filtros | Um por (assinante, tópico), sorteado e fixo |
+| "De tempos em tempos devem surgir novas assinaturas" | Assinatura nova a cada sorteio (30%), com tópico e filtro sorteados; a do mesmo tópico substitui o filtro (modelo do repositório de referência). O gabarito usa o último filtro |
 | Não há tolerância a falhas obrigatória | A mensagem espera rota no nó (até o vizinho voltar), mas o que é enviado a um nó em falha se perde |
 
 ---
@@ -371,7 +403,7 @@ python -m unittest tests.test_pubsub -v
 | `src/node.py` | Ciclo dos satélites (começando afastados no T2), corte do rádio na falha, aviso de volta |
 | `src/motor.py`, `main.py` | Opção 6 do menu e tabela `results_pubsub.md` (com a seção de energia) |
 | `src/metrics.py` | Energia por nó: contagem por classe de pacote e voo (critério na seção 7.1) |
-| `tests/test_pubsub.py` | TF01–TF06 |
+| `tests/test_pubsub.py` | TF01–TF06 e troca de filtro |
 
 ## 13. Referências
 

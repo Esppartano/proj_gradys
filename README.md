@@ -32,7 +32,7 @@ do T1 (branch `T1`), sem essa regra.
 
 No T2 (opção 6), os satélites começam afastados e publicam ao encontrar
 sensores (par → tópico T2, ímpar → T1); o Core publica ao acaso; todos assinam
-T1/T2 com filtro de região. Três nós do Core (C1, C4 e C8) são PSPeers: guardam
+T1/T2 com filtro de região, e uma assinatura nova do mesmo tópico troca o filtro. Três nós do Core (C1, C4 e C8) são PSPeers: guardam
 a fila de cada tópico e as assinaturas, sincronizam-se por multicast e entregam
 pelo SwCore do professor. O cenário do T2 (satélites afastados e sensores) só
 vale na opção 6.
@@ -67,7 +67,7 @@ python main.py 5            # benchmark dos 4 protocolos, modo rápido (sem brow
 python main.py 4 1          # SwCore no visualizador 3D (abre o browser; 30× mais rápido)
 python main.py 3 2          # DTN em modo rápido
 python main.py 6 2          # Pub/Sub (T2) em modo rápido (≈ 4 min)
-python -m unittest tests.test_pubsub -v   # testes funcionais TF01–TF06 do T2 (≈ 10 s)
+python -m unittest tests.test_pubsub -v   # testes funcionais TF01–TF06 e troca de filtro do T2 (≈ 17 s)
 ```
 
 Formato dos atalhos: `python main.py <opção> [modo]`
@@ -133,6 +133,6 @@ número é o ID: 0–8 = C1–C9, 9–12 = S1–S4, 13–24 = sensores (T2).
 | `src/pubsub.py` | Pub/Sub do T2: clientes, PSPeers, sincronização e métricas |
 | `src/routing/swcore_professor.py`, `src/routing/professor_adapter.py` | SwCore fornecido pelo professor (cópia do routing-ricardo) e a integração ao nó |
 | `src/sensor.py` | Sensores do T2 (par/ímpar) |
-| `tests/test_pubsub.py` | Testes funcionais TF01–TF06 do T2 |
+| `tests/test_pubsub.py` | Testes funcionais TF01–TF06 e troca de filtro do T2 |
 | `src/metrics.py`, `src/motor.py` | Métricas, execução da simulação e tabela |
 | `src/viz.py`, `src/eventlog.py` | Visualização 3D e log em arquivo |
