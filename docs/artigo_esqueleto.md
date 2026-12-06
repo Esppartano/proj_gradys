@@ -1,74 +1,79 @@
-# Article skeleton (leitmotiv D) — draft 4
+# Article skeleton (leitmotiv D) — draft 5
 
 > Working notes in English for the article and, later, the slides. Each section
 > lists **purpose**, **content** (bullets, not prose) and **evidence** (source and
 > page, as recorded in `docs/notas_artigo.md`). **TODO** = still needs a source,
 > a check or a measurement. **(opinion)** = our reading, not a claim from a
-> source. Draft 2 applies the agy review of 2026-12-06. Draft 3 (same day)
-> turns H1 into a bounding analysis with radio sources (decision: option 1).
-> Draft 4 details H3 (§5.1), revised after an agy check against the code.
+> source. History: draft 2 (agy review), draft 3 (H1 as a bound), draft 4 (H3
+> detailed; now archived in the notes, Appendix A), **draft 5 (2026-12-06):
+> reframed as connectivity-aware replacement planning for a moving swarm,
+> grounded in the literature; our simulation (T2) kept lean.**
 
-**Hypothesis labels** are the ones in the notes (§8): **H3** = network continuity
-during battery swaps, **H1** = communication energy, **H2** = role/position
-consumption. Order used everywhere: H3, then H1, then H2. (Renumber to H1–H3
-only in the final text.)
+**Framing (decided 2026-12-06):** the article stays inside the topic "Global
+Path Planning and energy management strategies for swarm of UAVs" through its
+third family, rotational scheduling / battery swapping "while other drones
+maintain uninterrupted network connectivity". The proposal is a **planning**
+problem: which UAV leaves, when, and how it reaches the station, so that the
+swarm network stays usable. Our own simulation is only the case study.
 
 **Working title (to choose later):**
+- "Connectivity-Aware Battery Replacement Planning for Moving UAV Swarms: A Review and a Proposal"
 - "Keeping the Swarm Connected While It Recharges: Gaps in Energy Management for UAV Swarms"
-- "Communication Energy and Network Continuity: Overlooked Costs in UAV Swarm Energy Management"
 
-**Scope decided (2026-12-06):** chronological review → what was not analyzed /
-weak tests → hypotheses. Focus: **H3 + H1**. H3 is the main, experimental
-hypothesis; H1 is settled by a short **bounding analysis** with external radio
-sources (no simulation change). H2 only as supporting evidence; H4
-(linear-in-time energy) only as an argument in §4 (gap L3).
+**Sources:**
+- Reviewed core: the 9 open-access sources (notes, list items 1–9).
+- Connectivity-aware replacement (notes §10): Sanchez-Aguero et al. 2020;
+  Shinkuma & Mandayam 2018.
+- Energy and radio models (notes §9): Zeng et al. and Gao et al. (flight
+  energy model, used in §5.1 and §6, and the H1 bound); Cunha et al.
+  (summarizing Feeney & Nilsson, paid; radio power for the H1 bound).
+- Paid items 10–12 of the original list: out of scope.
 
-**Sources:** the 9 open-access sources reviewed (notes, list items 1–9); every
-gap claim below means "in these 9 sources". For H1 only, 3 open sources on
-radio and propulsion power were added (notes §9): Zeng et al., Gao et al., Cunha
-et al. (the latter summarizing Feeney & Nilsson, paid, cited through it). Paid
-items 10–12 are out of scope.
+**Hypothesis labels** follow the notes: H3 = network continuity during swaps
+(main), H1 = communication energy (bound), H2 = role/position consumption
+(supporting). Renumber only in the final text.
 
 ---
 
 ## Abstract (write last)
 
 - Context: energy management of UAV swarms combines path planning, energy
-  models and battery replacement.
-- What we did: chronological review of 9 recent works (2020–2025).
-- Findings: (i) network connectivity during battery swaps is used as motivation
-  but never verified; (ii) communication energy is never measured in the
-  reviewed works.
-- Proposal: a testable hypothesis on network continuity during swaps (H3) with
-  an evaluation design and preliminary evidence from our swarm simulation
-  (GrADySim); and a bound showing that, for an 802.11-class radio on a drone
-  of a few hundred watts, radio energy stays below ~1% of propulsion (H1), i.e., the common "negligible"
-  premise holds but the swap's effect on the network does not come for free.
+  models and battery replacement planning.
+- What we did: chronological review (2018–2025) of path planning, energy models
+  and replacement planning.
+- Findings: (i) replacement planning has moved from "how many spares" to "when
+  to swap", and one line already schedules swaps by network importance
+  (betweenness) — but only for **static** deployments and at **graph** level;
+  (ii) communication energy is not measured in the reviewed works, and a bound
+  shows it stays below ~1% of propulsion for an 802.11-class radio on a drone
+  of a few hundred watts.
+- Proposal: connectivity-aware replacement planning for a **moving** formation,
+  evaluated at **message** level; case study: a rotating V-shaped swarm.
 
 ---
 
 ## 1. Introduction
 
-**Purpose:** frame the problem and state the two questions.
+**Purpose:** frame the problem and state the questions.
 
-- Battery is the bottleneck of UAV networks: "the bottleneck in the adoption of
-  UAVs no longer lays in architectural and protocol challenges and constraints,
-  but rather in the limited energy" (Arribas et al. 2022, p. 1; quote checked
-  in the PDF).
+- Battery is the bottleneck: "the bottleneck in the adoption of UAVs no longer
+  lays in architectural and protocol challenges and constraints, but rather in
+  the limited energy" (Arribas et al. 2022, p. 1).
 - Recharging takes a UAV out of the network: "the need to recharge a UAV (or
   change its battery) affects the service provided by the network of UAV"
   (Arribas, p. 1).
-- Three families of energy management (this is how our course topic frames the
-  field; **TODO:** support each family with the primary sources of §3, not with
-  the topic text, which has no reference list): multi-agent RL, swarm-intelligence
-  metaheuristics, rotational scheduling / battery swapping.
-- Our questions:
-  - **RQ-A (→ H3):** does a battery swap keep the swarm network connected, and
-    what does it take?
-  - **RQ-B (→ H1):** how large is the communication energy of a swarm that
-    keeps a routed network, compared with propulsion?
-- Contributions: chronological map; gap and test-weakness analysis; an
-  evaluation design for H3 with preliminary numbers; a sourced bound for H1.
+- Three families of energy management: multi-agent RL, swarm-intelligence
+  metaheuristics, rotational scheduling / battery swapping (supported by the
+  primary sources of §3).
+- Questions:
+  - **RQ-A (main):** how should battery replacements be planned in a **moving**
+    swarm so that its network keeps working, and what does a departure cost at
+    message level?
+  - **RQ-B:** is communication energy relevant to the energy budget? (answered
+    by a bound)
+- Contributions: chronological map; refined gaps; a planning formulation with
+  an evaluation design; a sourced bound for communication energy; an analytic
+  application to a case-study swarm.
 
 ---
 
@@ -104,16 +109,27 @@ items 10–12 are out of scope.
 the same template: **problem → method → energy model → communication →
 validation**. Dates: arXiv stamp or journal date, checked in the PDFs.
 
-### 3.1 2020 — Spare drones for persistent tasks
-- **Hartuv, Agmon, Kraus (ICUAS, Sep 2020).**
-  - Problem: minimum number of spare drones and replacement schedule, multiple
-    homes (p. 1, 3).
-  - Method: NP-hard even with one spare (p. 5–6); Voronoi + bin packing (p. 6).
-  - Energy: linear in time; swap time negligible (p. 3).
-  - Communication: not treated; drones "exchange roles and names" (p. 3), no
-    state or link handover.
-  - Validation: random distances, 1000 iterations, m ≤ 200; ≤ 1.6 (offline) and
-    ≤ 1.7 (online) of a lower bound (p. 6–7).
+### 3.0 2018 — Mesh networks with battery replacement
+- **Shinkuma, Mandayam (arXiv, Apr 2018).**
+  - Problem: UAV mesh networks whose UAVs can drop access points and replace
+    batteries automatically; scheduling heuristics vs. optimal designs.
+  - Metric: number of UAVs needed to keep the mesh connected.
+  - **TODO:** the arXiv PDF has 3 pages (short version); find the full one.
+
+### 3.1 2020 — Connectivity-aware replacement; spare drones for persistent tasks
+- **Sanchez-Aguero et al. (Sensors 20(10):2791, May 2020)** — closest prior
+  work to our proposal.
+  - Problem: a multi-hop aerial network serving ground users, connected to a
+    ground station through "backbone" UAVs; mission longer than battery life.
+  - Method: a **replacement procedure** — the depleted UAV "directly goes back
+    to the GCS to change its battery while another one comes back in its place";
+    heuristic **BETA** schedules replacements by each UAV's **betweenness
+    centrality** (how many shortest paths it carries).
+  - Communication: connectivity is the objective (share of ground users
+    connected), measured on the graph; routing convergence assumed negligible.
+  - Validation: Matlab event-based simulation; BETA close to optimal.
+  - Declared limit: the goal "is not to achieve accurate results"; removing the
+    simplifications "opens interesting future work".
 
 ### 3.2 2022 — Recharge scheduling and energy models
 - **Arribas, Cholvi, Mancuso (arXiv, 25 May 2022; preliminary GLOBECOM 2021).**
@@ -173,40 +189,55 @@ validation**. Dates: arXiv stamp or journal date, checked in the PDFs.
   - Validation: one small scenario, 100 runs; ~25% energy saving vs. HPPO.
 
 ### 3.5 Synthesis of the timeline (opinion)
-- **Fleet energy management (2020 → 2024):** from "how many spares" to "when to
-  swap"; tests become more realistic (random instances → numerical analysis →
-  SITL), but energy stays linear in time and the network is never measured.
-- **Energy models (2022):** two sources agree there is no consensus; neither
-  measures communication.
+- **Replacement planning (2018 → 2024):** two lines run side by side. A
+  network line (Shinkuma 2018: keep a mesh connected with battery replacement;
+  Sanchez-Aguero 2020: schedule swaps by betweenness) and a fleet line (Hartuv
+  2020: how many spares; Arribas 2022: optimal recharge schedule; Bouček 2024:
+  when to interrupt each mission, tested in SITL). The fleet line ignores the
+  network; the network line works on static deployments and at graph level.
+  In both, energy is linear in time or a fixed flight time.
+- **Energy models (2022):** no consensus; communication not measured.
 - **Planning and learning (2024 → 2025):** metaheuristics (Qi) and multi-agent
-  RL (Alam's survey, Sun) coexist rather than replace each other. Communication
-  becomes part of the decision (Sun optimizes power and channel), but its
-  **energy** stays out.
-- Figure idea: timeline with three lanes (fleet management, energy models,
-  planning/learning).
+  RL (Alam's survey, Sun) coexist. Communication enters the decision (Sun
+  optimizes power and channel), but its energy stays out.
+- Figure idea: timeline with three lanes (replacement planning, energy models,
+  path planning/learning).
+
+- **Hartuv, Agmon, Kraus (ICUAS, Sep 2020).**
+  - Problem: minimum number of spare drones and replacement schedule, multiple
+    homes (p. 1, 3).
+  - Method: NP-hard even with one spare (p. 5–6); Voronoi + bin packing (p. 6).
+  - Energy: linear in time; swap time negligible (p. 3).
+  - Communication: not treated; drones "exchange roles and names" (p. 3), no
+    state or link handover.
+  - Validation: random distances, 1000 iterations, m ≤ 200; ≤ 1.6 (offline) and
+    ≤ 1.7 (online) of a lower bound (p. 6–7).
 
 ---
 
 ## 4. Gaps and test weaknesses (what has not been analyzed)
 
-**Purpose:** justify the hypotheses. Gap table L1–L6 from the notes (§7).
-All claims are "in the 9 sources reviewed".
+**Purpose:** justify the proposal. Gap table L1–L6 from the notes (§7),
+L2 refined with notes §10.
 
 ### 4.1 Content gaps
-- **L2 Network continuity during swaps is not evaluated:** used as motivation
-  (Arribas, p. 1) but never measured; Hartuv swaps "roles and names" (p. 3);
-  Bouček suspends the mission (p. 4).
-- **L1 Communication energy is never measured:** Sun neglects it (claim not
-  measured); Muli: qualitative (p. 3); Alam: "waste of resources" (p. 6);
-  Beigi, Qi, Arshid: not quantified.
+- **L2 (refined) Connectivity during swaps is planned only for static
+  deployments and checked only at graph level.** Sanchez-Aguero schedules by
+  betweenness, but regions are fixed and routing convergence is "negligible";
+  Hartuv swaps "roles and names" (p. 3); Arribas motivates with relays (p. 1)
+  and never measures them; Bouček suspends the mission (p. 4). Open: (i) a
+  **moving** formation, where the swap time interacts with motion and with
+  docking; (ii) **message-level** effects (in-flight data, replicated state,
+  resynchronization); (iii) the **trip to the station** as a path-planning
+  decision with a flight-energy model (as in Qi).
+- **L1 Communication energy is not measured** in the reviewed works → closed in
+  §5.3 by a bound.
 - L3 Linear-in-time energy in scheduling (Hartuv, Arribas, Bouček) although
-  models change routes (Beigi, p. 12) — where H4 is argued, without experiment.
+  models change routes (Beigi, p. 12).
 - L4 Homogeneous consumption assumed (supports H2).
 - L5 Centralized execution (Qi, Sun, Bouček), while Arshid recommends
-  decentralization where communication is limited (p. 6) and Alam says
-  distributed training "still requires further study" (p. 5).
-- L6 Planning and replenishment studied apart (in the 9 sources; the paid
-  Kamra et al. 2018 treats both and is out of scope).
+  decentralization where communication is limited (p. 6).
+- L6 Path planning and replenishment studied apart (in the reviewed sources).
 
 ### 4.2 Test weaknesses
 - Table: source × scale × repetitions/baseline × realism × issue (notes §7.2).
@@ -220,118 +251,42 @@ All claims are "in the 9 sources reviewed".
 
 ---
 
-## 5. Hypotheses and evaluation design
+## 5. Proposal: connectivity-aware replacement planning for a moving swarm
 
-**Purpose:** turn L2 and L1 into testable claims.
+### 5.1 Problem formulation (to be written as text, opinion)
+- **Given:** a formation that moves on a known plan (e.g., rotation); each UAV's
+  energy state; a flight-energy model (Zeng et al., validated by Gao et al.);
+  one or more ground stations; the swap time.
+- **Decide:** which UAV leaves, **when** (phase of the motion), which station
+  and which path; whether a spare replaces it.
+- **Objective:** minimize the network damage of the replacements — partition
+  time weighted by the traffic that crosses the missing node (a dynamic version
+  of the betweenness used by Sanchez-Aguero) — subject to no UAV going below a
+  minimum state of charge (as in Bouček's 20%).
+- **Relation to prior work:** extends BETA (static → moving), HORR/Hartuv
+  (fleet size and timing, now with a network term) and Qi (energy-aware path
+  to the station).
 
-### 5.1 H3 — Unannounced departures lose messages; we measure how many, why, and what a planned swap must carry
+### 5.2 Evaluation design (H3, lean)
+- **Tested claim:** an unannounced departure for a realistic absence time
+  loses clearly more messages than no departure, and the loss grows with the
+  absence; a planned swap is reported as a **cost** (state to hand over,
+  spares), not tested.
+- **Absence time:** round trip to a station at the rotation center ≈ 9 s plus
+  the swap time, from negligible (Hartuv, p. 3) to a station blocked 3 min per
+  replacement (Bouček, Table IV) → test 10, 60 and 190 s.
+- **Conditions:** (a) no departure; (b) unannounced departure; (b2) departure
+  with state lost on return; (b') announced departure without spare; (c)
+  planned swap, cost only.
+- **Primary metric:** delivery ratio of the messages created during the
+  absence window; per role of the departing UAV; ≥ 5 seeds; decision threshold
+  1 percentage point (rule in the notes, Appendix A.6).
+- **Case-study simulator:** our GrADySim implementation (9-UAV rotating V,
+  multi-hop routing, publish/subscribe with replicated state). Its details and
+  the code changes needed before running are in the notes (Appendix A); in the
+  article they take one paragraph.
 
-**Tested statement (draft 4b).** In a tree-shaped swarm network, a battery swap
-in which the depleted UAV simply leaves its slot for a realistic absence time
-(condition b) loses clearly more messages than having no departure
-(condition a), and the loss grows with the absence time. Conditions b2 and b'
-decompose the loss into **topology** (partition) and **state** (what the node
-held). The planned swap (c) is **not tested**: it is a cost account (state to
-transfer, spares), because in our simulation a spare already in place keeps the
-channel up by construction.
-
-> Layer note: the loss is not "the routing layer failing". Routing buffers keep
-> unicast messages until a route returns; what loses messages is the partition
-> combined with Pub/Sub synchronization sent once, without retransmission or
-> resynchronization when a node comes back.
-
-#### 5.1.1 Swap model and absence time
-
-- A depleted UAV leaves its slot, flies to a ground station, swaps the battery
-  and returns. Absence: T_away = 2·d/v + T_swap.
-- **Station position (assumption, opinion):** on the ground at the rotation
-  center. The farthest slot is 68.6 m away horizontally and the Core flies at
-  10 m, so d ≈ 69.3 m; at 15 m/s the round trip is ≈ 9.3 s.
-- **T_swap from the sources:** Hartuv assumes it away: "we assume that battery
-  exchange/refuel time is negligible in order to simplify the calculations"
-  (p. 3; checked in the PDF). In Bouček's park scenario each replacement blocks
-  a station for 3:00 (Table IV; whether this includes their safety window is
-  **TODO**). Arribas' c is not used (5 min in the text vs. 15 s in the Fig. 4
-  caption, p. 7).
-- **Values to test:** T_away ∈ {10 s, 60 s, 190 s} (fast swap; intermediate;
-  Bouček-like). The current outage is 1 s.
-
-#### 5.1.2 What each node holds (state at risk), from our implementation
-
-All Core nodes hold **client state** (own subscriptions and read lists) and
-**two buffers**: routing (messages waiting for a route) and Pub/Sub (requests
-waiting for a route).
-
-| Role (nodes) | Extra state | Effect of its absence |
-|---|---|---|
-| Apex, Pub/Sub peer (C1) | Copy of topic queues and subscriptions; **home** of its clients (C2, C6); recent replies to satellites | Splits the V into two wings (C2–C6 gap 32.8 m > 30 m range). C2 and C6 lose their home peer: pushes to them stop (C4/C8 do not take over, since home assignments are not replicated) until they subscribe again to that topic, which makes a reachable peer the new home |
-| Wing peer (C4, C8) | Same as C1; home of C3, C5 / C7, C9 | Cuts off the tip (40 m gap). Satellites still dock at the isolated tip, but their requests find no peer within the 2 s contact → satellite deliveries also hit |
-| Inner relay (C2, C3, C6, C7) | — | Cuts off the outer part of its wing (40 m gap) |
-| Wing tip (C5, C9) | Satellite tether (direct route to the docked satellite) | Does not partition the Core; satellites should wait and dock at the **other** tip later → expected: mostly extra latency, not loss (to confirm in the runs) |
-
-On return:
-- the peer copy is **out of sync** for whatever was synchronized during the
-  absence (sync is sent once, no anti-entropy), and stays so;
-- in b2 (reboot) the peer copy, client state, home assignments and buffers
-  start empty.
-
-#### 5.1.3 Implementation constraints found in the code (must be fixed first)
-
-- **Formation:** a follower that stops hearing its formation parent for more
-  than 1 s holds its position. A long absence would therefore freeze the
-  absent node's subtree while the rest keeps rotating, so we would measure a
-  formation collapse, not a swap. Needed: followers fall back to the shared
-  flight plan (their planned slot) when the parent is silent.
-- **Absent node:** it must leave its slot physically and **stop generating**
-  subscriptions and publications while away; today a node with its radio down
-  keeps creating them, and they enter the ground truth.
-- **Schedule:** generalize the periodic outage into single events
-  (node, start, T_away, mode); recovery measurement reused.
-
-#### 5.1.4 Conditions
-
-| Code | Condition | Role in the test |
-|---|---|---|
-| (a) | No departure | Baseline (same seed) |
-| (b) | Unannounced departure, memory kept | **Main comparison** with (a) |
-| (b2) | Unannounced departure, reboot (state lost) | Decomposition: state |
-| (b') | Announced departure, no spare: buffers flushed to a neighbor; a departing **peer's** clients re-home to another peer before it leaves | Decomposition: how much an announcement saves. When C4/C8 leave, the tip stays isolated anyway |
-| (c) | Planned swap with a spare | **Cost account only**: bytes of state to hand over (serialized structures above), messages, spares needed |
-
-#### 5.1.5 Metrics
-
-- **Primary:** per-pair delivery ratio of the messages created inside the
-  absence window [start, start + T_away + recovery] (not diluted by the whole
-  run).
-- Secondary: MDR; latency increase; split by subscriber type (Core /
-  satellite); partition duration; recovery time after the return; duplicates
-  and re-subscriptions (b2); state bytes (c); spares needed for (c) — link to
-  Hartuv and Arribas, who count spares but ignore the network.
-
-#### 5.1.6 Decision rule
-
-- Paired comparison: the same seed with and without the departure; ≥ 5 seeds.
-- Threshold: a drop of **more than 1 percentage point** in the primary metric
-  (a seed-to-seed spread is not usable: without departures delivery is ~100%
-  in every seed).
-- Verdict **per role**:
-  - supported for a role if (b) drops > 1 p.p. for T_away ≥ 60 s **and** the drop
-    grows from 60 s to 190 s;
-  - refuted for a role if (b) drops ≤ 1 p.p. at every T_away;
-  - otherwise "inconclusive" for that role, reported as such.
-- H3 holds overall if it is supported for the apex and the inner/peer roles.
-  The tip is expected to show latency rather than loss.
-
-#### 5.1.7 Experiment size and order (opinion)
-
-- 4 roles × 3 T_away × 3 tested modes ((b), (b2), (b')) × 5 seeds + baselines
-  ≈ 200 runs of 20 min (machine memory: sequential); (c) is computed, not run.
-- Order: fix the constraints of §5.1.3 → (a)+(b) → (b2) → (b') → (c) account.
-- Possible design finding (opinion): a resynchronization on return
-  (anti-entropy for the peer copy and the home assignments) might remove most
-  of the state part of the loss — a cheap alternative to a spare.
-
-### 5.2 H1 — Communication energy is not negligible in a routed swarm (bounding analysis)
+### 5.3 H1 — Communication energy is not negligible in a routed swarm (bounding analysis)
 - **Statement (as tested):** with beacon-based routing, radio energy is not "two
   orders of magnitude" below propulsion (premise of Sun et al.). Threshold:
   supported if radio/propulsion > 1%; refuted if ≤ 1%.
@@ -360,10 +315,9 @@ On return:
   scenario (Zeng's Table I parameters or Gao's fitted curve, Fig. 8); state the
   bound as a range, not a single number.
 - **Consequence for the paper:** gap L1 is closed by a bound, and the paper's
-  experimental weight goes to H3. The relative packet counts of our simulation
-  (§6) are kept only as a breakdown inside the radio budget, not as energy.
+  experimental weight goes to H3. The relative packet counts of our simulation are kept only as a breakdown inside the radio budget, not as energy.
 
-### 5.3 H2 (supporting) — Consumption depends on role and position
+### 5.4 H2 (supporting) — Consumption depends on role and position
 - Evidence only: the nodes nearest the rotation center (C2, C6) fly 8.1 km and
   the wing tips 25.9 km in 60 min (~3.2×; other inner nodes 9.6–18.8 km); a
   Pub/Sub peer spends ~14% more total radio energy than a non-peer Core node
@@ -372,22 +326,25 @@ On return:
 
 ---
 
-## 6. Preliminary evidence from our simulation
+---
 
-**Purpose:** show that H3 is grounded, without overclaiming, and give the
-radio breakdown that contextualizes the H1 bound.
+## 6. Application to our scenario (analytic; to compute in step 3)
 
-- Setup: GrADySim 0.8.0, 9-UAV V core + 4 satellites + 12 sensors, 60 min,
-  one seed.
-- H3 proxy: 1 s outage of a random core node every 30 s → MDR 98.61% vs. 100%
-  without outages; routes recover in 0.19 s on average (119/119).
-- Radio breakdown (context for H1, not energy in joules): link-layer traffic
-  (mostly the periodic 0.2 s beacons; also route-change beacons, satellite
-  beacons heard by the tips and docking handshakes) is 74–86% of each core
-  node's packet-based radio count (1 per packet sent, 0.5 per packet received).
-  By the bound of §5.2, the whole radio budget is below ~1% of propulsion.
-- Caveats: relative units; a 1 s outage is not a battery swap (no departure,
-  no spare).
+**Purpose:** apply the reviewed energy-management methods to the case-study
+swarm and give numbers, without new simulations.
+
+- **Flight energy per UAV:** Zeng's rotary-wing model at each node's speed
+  (inner nodes slow, tips ~7.2 m/s) → endurance per role. **TODO:** choose one
+  drone class (Zeng's Table I parameters vs. Qi's hexacopter battery).
+- **Replacement schedule and spares:** Arribas' HORR fleet formula and/or
+  Hartuv's spare count for the 9 Core UAVs.
+- **Network importance:** betweenness in the V (path of 9 nodes): apex 16,
+  next to the apex 15, then 12, 7, tips 0 → which swaps partition the network
+  and for how long (T_away).
+- **Preliminary simulation evidence (one paragraph):** 1 s outages of a random
+  core node every 30 s → MDR 98.61% vs. 100% without outages; routes recover in
+  0.19 s on average (119/119). A 1 s outage is not a swap (no departure, no
+  spare).
 
 ---
 
@@ -397,14 +354,14 @@ radio breakdown that contextualizes the H1 bound.
   communication medium models other losses.
 - GrADySim delivers unicast only to the addressee (no overhearing), and has no
   packet-size limit or size-dependent delay (23 KB packets pass) — both bias
-  the relative packet counts (§6, H2) and network delays (H3), not the H1
+  the relative packet counts (H2, §5.4) and network delays (H3), not the H1
   bound.
 - Radio energy is bounded with published power values, not simulated in
   joules; the bound assumes an 802.11-class radio and a drone of a few hundred
-  watts (see where it breaks, §5.2).
-- Single formation (V, a tree) and a single seed / outage phase; a mesh
+  watts (see where it breaks, §5.3).
+- Single formation (V, a tree) and a single seed / outage phase in the preliminary evidence (§6; the proposed evaluation uses ≥ 5 seeds); a mesh
   formation would be a useful comparison (opinion).
-- Sources: the review covers 9 open-access works; three surveys (Beigi,
+- Sources: the review covers 11 open-access works (9 + 2 on connectivity-aware replacement); three surveys (Beigi,
   Alam, Arshid) with weaknesses noted. The H1 bound uses a secondary citation
   (Feeney & Nilsson, paid, through the Cunha et al. technical report, whose
   venue is not yet checked).
@@ -413,45 +370,47 @@ radio breakdown that contextualizes the H1 bound.
 
 ## 8. Conclusion
 
-- Restate L2 and L1 as the main findings of the review.
-- H3 (continuity during swaps) remains open and is the next experiment.
-- H1: bounded below 1% for an 802.11-class radio on a drone of a few hundred
-  watts — communication energy can be neglected in the energy budget, but not
-  the network (H3).
+- Replacement planning already considers connectivity, but statically and at
+  graph level; a moving swarm and message-level effects remain open.
+- Communication energy can be neglected in the budget (bound, §5.3), but the
+  network cannot be ignored when UAVs leave to recharge.
+- Next steps: formulate the planning problem (§5.1), compute the case-study
+  numbers (§6), then run the evaluation (§5.2).
 
 ---
 
 ## References (publication order; format later in the venue style)
 
-Reviewed (9):
+1. Feeney, L. M.; Nilsson, M. IEEE INFOCOM 2001, pp. 1548–1557. (paid; values
+   taken through [15]) — radio power.
+2. Shinkuma, R.; Mandayam, N. B. arXiv:1804.07428 (Apr 2018). — review.
+3. Zeng, Y.; Xu, J.; Zhang, R. "Energy Minimization for Wireless Communication
+   with Rotary-Wing UAV". arXiv:1804.02238 (Apr 2018); IEEE TWC 2019
+   (**TODO:** volume/pages). — flight energy model.
+4. Gao, N. et al. "Energy Model for UAV Communications: Experimental Validation
+   and Model Generalization". arXiv:2005.01305 (May 2020). — flight energy
+   validation; measured communication power.
+5. Sanchez-Aguero, V.; Valera, F.; Vidal, I.; Tipantuña, C.; Hesselbach, X.
+   "Energy-Aware Management in Multi-UAV Deployments: Modelling and
+   Strategies". Sensors 20(10), 2791 (May 2020). DOI 10.3390/s20102791. — review.
+6. Hartuv, E.; Agmon, N.; Kraus, S. ICUAS 2020, pp. 389–397 (Sep 2020). — review.
+7. Arribas, E.; Cholvi, V.; Mancuso, V. arXiv:2205.12656 (May 2022). — review.
+8. Muli, C.; Park, S.; Liu, M. arXiv:2206.01609 (May 2022). — review.
+9. Beigi, P.; Rajabi, M. S.; Aghakhani, S. arXiv:2206.10775 (Jun 2022). — review.
+10. Bouček, Z.; Flídr, M. arXiv:2407.01084 (Jul 2024). — review.
+11. Alam, M. M.; Aarafat, M. Y.; Hossain, T. arXiv:2410.06627 (2024). — review.
+12. Qi, Y. et al. Sci. Rep. 15, 14755 (2025). — review (starting paper).
+13. Arshid, K. et al. Sensors 25(18), 5877 (Sep 2025). — review.
+14. Sun, T. et al. arXiv:2509.23905 (Sep 2025). — review.
 
-1. Hartuv, E.; Agmon, N.; Kraus, S. ICUAS 2020, pp. 389–397.
-2. Arribas, E.; Cholvi, V.; Mancuso, V. arXiv:2205.12656 (2022).
-3. Muli, C.; Park, S.; Liu, M. arXiv:2206.01609 (2022).
-4. Beigi, P.; Rajabi, M. S.; Aghakhani, S. arXiv:2206.10775 (2022).
-5. Bouček, Z.; Flídr, M. arXiv:2407.01084 (2024).
-6. Alam, M. M.; Aarafat, M. Y.; Hossain, T. arXiv:2410.06627 (2024).
-7. Qi, Y. et al. Sci. Rep. 15, 14755 (2025).
-8. Arshid, K. et al. Sensors 25(18), 5877 (2025).
-9. Sun, T. et al. arXiv:2509.23905 (2025).
-
-Added for the H1 bound (see notes §9; 11–13 open access, 10 paid):
-
-10. Feeney, L. M.; Nilsson, M. IEEE INFOCOM 2001, pp. 1548–1557 (paid; values
-    taken through Cunha et al.).
-11. Zeng, Y.; Xu, J.; Zhang, R. "Energy Minimization for Wireless Communication
-    with Rotary-Wing UAV". arXiv:1804.02238 (2018); IEEE TWC 2019 (**TODO:**
-    volume/pages).
-12. Gao, N. et al. "Energy Model for UAV Communications: Experimental
-    Validation and Model Generalization". arXiv:2005.01305 (2020).
-13. Cunha, D. O.; Costa, L. H. M. K.; Duarte, O. C. M. B. "On the Limits of
-    Power Saving Techniques for Ad Hoc Networks". GTA/UFRJ technical report
-    (**TODO:** venue, if published).
+15. Cunha, D. O.; Costa, L. H. M. K.; Duarte, O. C. M. B. "On the Limits of Power
+    Saving Techniques for Ad Hoc Networks". GTA/UFRJ technical report (**TODO:**
+    year and venue; placed last until dated). — radio power.
 
 ---
 
 ## Slides (later) — one line per section
 
-Title → Problem and RQs → Timeline figure → Gaps L2/L1 → H3 design →
-Preliminary numbers → H1 bound (one slide: radio ≤ 1.35 W vs. hundreds of W) →
-Threats → Next steps.
+Title → Problem and RQs → Timeline figure → Refined gap (static vs. moving,
+graph vs. message) → Planning formulation → Case-study numbers (§6) →
+Evaluation design → H1 bound (one slide) → Threats → Next steps.
