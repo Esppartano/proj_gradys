@@ -3,15 +3,22 @@
 **Tema escolhido:** *D — Global Path Planning and energy management strategies for
 swarm of UAVs*.
 
-**Status:** passo 1 de 4 feito (levantamento das fontes); lista enviada ao professor em 25/11/2026, aguardando retorno. Este
-trabalho é separado do T2: o relatório do T2 não cita o artigo.
+**Status (06/12/2026):** as 9 fontes abertas foram lidas; linha do tempo em
+rascunho (seção 6). Artigo e apresentação serão **em inglês**; estas notas
+ficam em português. Usamos só as fontes que temos (as pagas, 10–12, ficam de
+fora). Este trabalho é separado do T2: o relatório do T2 não cita o artigo.
+
+Raciocínio do artigo (decidido em 06/12/2026): ordem cronológica do que tem
+sido feito → o que não foi analisado ou falha nos testes → para onde
+direcionar as hipóteses. Slides só depois de tudo pronto.
 
 | Passo | Conteúdo | Status |
 |---|---|---|
-| 1 | Levantar as fontes sugeridas | feito |
-| 2 | Consolidar o que já foi escolhido e pesquisado | a fazer |
-| 3 | Relação com o T1/T2 | a fazer (prévia abaixo) |
-| 4 | Foco e estrutura da apresentação e da monografia | a fazer (decisão do autor) |
+| 1 | Ler as fontes | feito (seções 1, 2 e 5) |
+| 2 | Linha do tempo (o que tem sido trabalhado) | rascunho (seção 6) |
+| 3 | Lacunas e fraquezas de teste | a fazer |
+| 4 | Hipóteses (com a relação com o T1/T2) | a fazer (prévia na seção 4) |
+| 5 | Texto do artigo e slides, em inglês | depois |
 
 Legenda de leitura: **lido** = texto completo lido; **localizado** = só título,
 resumo ou trechos de busca. Números só aparecem aqui quando vêm do texto lido.
@@ -31,8 +38,8 @@ metadados do PDF e no repositório da BIU. Coluna "Pasta": ✔ = PDF em
 | 3 | B: MARL (DDPG, ator-crítico) | Alam, M. M.; Aarafat, M. Y.; Hossain, T. "Variations in Multi-Agent Actor-Critic Frameworks for Joint Optimizations in UAV Swarm Networks: Recent Evolution, Challenges, and Directions". [arXiv:2410.06627](https://arxiv.org/pdf/2410.06627) (2024) | ✔ |
 | 4 | B: enxame / trajetória | Arshid, K.; Krayani, A.; Marcenaro, L.; Gomez, D. M.; Regazzoni, C. "Toward Autonomous UAV Swarm Navigation: A Review of Trajectory Design Paradigms". *Sensors* 25(18) (2025). DOI 10.3390/s25185877. [PMC12473296](https://pmc.ncbi.nlm.nih.gov/articles/PMC12473296/) | ✔ |
 | 5 | B: rodízio e recarga | Arribas, E.; Cholvi, V.; Mancuso, V. "Optimizing UAV Recharge Scheduling for Heterogeneous and Persistent Aerial Service". [arXiv:2205.12656](https://arxiv.org/pdf/2205.12656) (2022) | ✔ |
-| 6 | B: drones reserva | Hartuv, E.; Kraus, S.; Agmon, N. "Spare Drone Optimization for Persistent Task Performance with Multiple Homes". ICUAS 2020, pp. 389–397. [PDF](https://u.cs.biu.ac.il/~agmon/HartuvICUAS20.pdf) (ordem dos autores: conferir na 1ª página) | ✔ |
-| 7 | B: troca de bateria | Bouček, Z.; Flídr, M.; Straka, O. "Mission Planner for UAV Battery Replacement". [arXiv:2407.01084](https://arxiv.org/pdf/2407.01084) (2024) | ✔ |
+| 6 | B: drones reserva | Hartuv, E.; Agmon, N.; Kraus, S. "Spare Drone Optimization for Persistent Task Performance with Multiple Homes". ICUAS 2020, pp. 389–397. [PDF](https://u.cs.biu.ac.il/~agmon/HartuvICUAS20.pdf) (ordem corrigida em 06/12, conferida na 1ª página; a lista enviada dizia Hartuv, Kraus, Agmon) | ✔ |
+| 7 | B: troca de bateria | Bouček, Z.; Flídr, M. "Mission Planner for UAV Battery Replacement". [arXiv:2407.01084](https://arxiv.org/pdf/2407.01084) (2024) (corrigido em 06/12: o PDF só tem esses dois autores; a lista enviada incluía Straka, O.) | ✔ |
 | 8 | C: modelo de energia | Beigi, P.; Rajabi, M. S.; Aghakhani, S. "An Overview of Drone Energy Consumption Factors and Models". [arXiv:2206.10775](https://arxiv.org/pdf/2206.10775) (2022) | ✔ |
 | 9 | C: modelo de energia | Muli, C.; Park, S.; Liu, M. "A Comparative Study on Energy Consumption Models for Drones". [arXiv:2206.01609](https://arxiv.org/pdf/2206.01609) (2022) | ✔ |
 | 10 | D: paga | Chen, X.; Tianfield, H.; Du, W. "Bee-foraging learning particle swarm optimization". *Applied Soft Computing* 102 (2021). [DOI](https://doi.org/10.1016/j.asoc.2021.107134) | — |
@@ -47,10 +54,25 @@ Grupos:
 - **D:** pagas; perguntamos ao professor se são necessárias. Na rede da PUC
   devem abrir.
 
-**Leitura até agora:** só 1 e 2 foram lidas por inteiro, nas seções abaixo. As
-demais foram localizadas.
+**Leitura até agora:** as 9 abertas foram lidas por inteiro (1 e 2 nas seções 1
+e 2; as demais na seção 5, em fichas resumidas, por extração de texto com
+`pdftotext`, então fórmulas e figuras só pelas legendas).
 
 ---
+
+## Texto original do tema (colado pelo autor em 17/11/2026)
+
+> D- Global Path Planning and energy management strategies for swarm of UAVs
+> Starting papers:
+>
+> Yuanhang Q, et al, "Multi-UAV path planning considering multiple energy consumptions via an improved bee foraging learning particle swarm optimization algorithm", 2025, Nature, Scientific Reports, www.nature.com/articles/s41598-025-99001-z
+>
+> Other Approaches for global Energy Management:
+> Multi-Agent Reinforcement Learning (MARL): Algorithms like Deep Deterministic Policy Gradient (DDPG) and Proximal Policy Optimization (MAHPPO-AM) dynamically optimize 3D trajectories, speed, and power allocation in real time based on local and global swarm states. [1, 2, 3]
+> Swarm Intelligence Optimization: Metaheuristic techniques—such as Particle Swarm Optimization (PSO), Genetic Algorithms (GA), and Bee-Foraging models—solve complex route sequencing and energy-aware path planning by minimizing total flight time and distance under wind or payload constraints. [1, 2, 3]
+> Rotational Scheduling & Replenishment: Periodic rotational path methods and ground station (GCS) battery-swapping protocols coordinate subsets of the swarm to return for recharging or replacement while other drones maintain uninterrupted network connectivity or surveillance coverage. [1, 2]
+
+Os marcadores [1, 2, 3] não vêm com lista de referências no texto.
 
 ## Fontes sugeridas no tema
 
@@ -175,7 +197,7 @@ Reinforcement Learning Approach". Preprint
 
 ---
 
-## 3. Outras frentes — localizadas, não lidas
+## 3. Outras frentes — lista original (lidas em 06/12/2026, ver seção 5)
 
 | Frente | Fonte | Por que ler |
 |---|---|---|
@@ -198,7 +220,7 @@ Reinforcement Learning Approach". Preprint
   IoT. Só que no T2 a rota é fixa e não há planejamento.
 - **Lacuna de comunicação:** o artigo-base ignora a comunicação, e o MAHPPO-AM a
   despreza. No T2 medimos o rádio por nó (`results_pubsub.md`, seção de
-  energia): nos nós do Core, 81–91% é beacon de enlace. Só que a unidade é
+  energia): nos nós do Core, 74–86% é tráfego de enlace (quase todo beacon periódico; número atualizado em 05/12). Só que a unidade é
   relativa, então ainda não dá para comparar com joules de voo.
 - **Ganchos para rodízio de papéis:**
   - um PSPeer gasta cerca de 14% a mais de energia de rádio que os demais nós do
@@ -208,3 +230,309 @@ Reinforcement Learning Approach". Preprint
 - **Falha periódica de nó:** o T2 simula um nó do Core incomunicável por 1 s a
   cada 30 s, parecido com um drone que sai para trocar a bateria. A diferença é
   que lá o drone some de vez e não há reposição.
+
+---
+
+## 5. Fichas das demais fontes — lidas em 06/12/2026
+
+Página = página do PDF. "Opinião" marca leitura nossa, não afirmação do texto.
+
+### 5.1 Hartuv, Agmon, Kraus (ICUAS 2020) — drones reserva
+
+- **Problema:** m locais com ≥ 1 drone sempre; n "homes" de recarga/troca; achar
+  o **mínimo de drones reserva** e a escala de substituição, offline e online (p. 1, 3).
+- **Método:** o esquema "próprio" (o substituído volta direto à home) basta para
+  minimizar as reservas, O(m²) → O(m) (p. 4–5); NP-difícil mesmo com 1 reserva
+  (p. 5–6); heurística Voronoi + bin packing BMIDP (p. 6).
+- **Energia:** linear no tempo, "standard assumptions" (p. 3); troca de bateria
+  instantânea (p. 3). Sem comunicação.
+- **Comunicação:** não trata. Na troca, os drones "exchange roles and names"
+  (p. 3), sem passagem de estado nem enlace.
+- **Validação:** distâncias sorteadas, 1000 iterações, m até 200; fator ≤ 1,6
+  offline e ≤ 1,7 online contra um limitante inferior (p. 6–7).
+- **Futuro declarado:** drones heterogêneos, cenários dinâmicos, solução exata,
+  posicionamento de estações (p. 8).
+- **Fraquezas (opinião):** sem geometria real nem voo; comparação com Park &
+  Morrison em instâncias diferentes (p. 8).
+
+### 5.2 Arribas, Cholvi, Mancuso (arXiv 2022; prévia no GLOBECOM 2021) — escala de recarga
+
+- **Problema:** cobertura persistente de N locais com **uma estação** de recarga;
+  minimizar a frota (p. 2–3). Motivação: drones como relés de comunicação (p. 1).
+- **Método:** HORR, **ótimo** para distâncias iguais (Teoremas 1–2, p. 3–4);
+  caso heterogêneo NP-difícil (p. 5); heurísticas HERR e PHERR (p. 6–8).
+- **Energia:** tempo de voo máximo fixo e tempo de troca fixo (p. 2–3). Sem
+  comunicação, sem diferença entre pairar e voar.
+- **Comunicação:** só como motivação, "affects the service provided by the
+  network of UAV" (p. 1); nunca medida.
+- **Citável (conferido no PDF):** "the bottleneck in the adoption of UAVs no
+  longer lays in architectural and protocol challenges and constraints, but
+  rather in the limited energy" (p. 1).
+- **Validação:** só análise numérica em MATLAB, N ≤ 15; PHERR a < 1,1 do
+  limitante, contra 1,5 e 1,7 de trabalhos anteriores (p. 8–9).
+- **Fraquezas (opinião):** motiva com rede e não mede rede; c = 5 min no texto e
+  15 s na legenda da Fig. 4 (p. 7).
+
+### 5.3 Bouček, Flídr (arXiv 2024) — planejador de troca de bateria
+
+- **Problema:** decidir **quando interromper** a missão de cada UAV para trocar
+  a bateria em estações (Droneport); não planeja a missão (p. 1–2).
+- **Método:** A* sobre o progresso de todos os UAVs, minimizando o SoC
+  consumido; replanejamento periódico centralizado (p. 3). Código aberto.
+- **Energia:** distância L2, velocidade constante "for simplicity" e SoC linear
+  no tempo (p. 2–3); recarga nas estações não modelada (p. 6).
+- **Comunicação:** só MAVLink para a central; a missão fica **suspensa** durante
+  a troca (p. 4); sem passagem de papel.
+- **Validação:** 2 cenários (6 e 7 UAVs, PX4 SITL), uma execução cada, sem
+  baseline; o A* não terminou em 5 h no 2º sem podar as ações (p. 4–5).
+- **Futuro declarado:** trajetórias realistas, recarga, identificação online,
+  replanejamento mais rápido (p. 6).
+
+### 5.4 Beigi, Rajabi, Aghakhani (arXiv 2022) — fatores e modelos de energia
+
+- **Escopo:** revisão narrativa, multirrotores com LiPo, foco em entrega (p. 1, 5).
+- **Fatores:** projeto, ambiente, dinâmica, operação; peso e payload pesam mais (p. 2).
+- **Modelos citados:** D'Andrea 2014, Dorling 2016, Liu 2017, Tseng 2017,
+  Stolaroff 2018, Kirschstein 2020; battery-aware 16–17% mais precisos (p. 7–10).
+- **Comunicação:** citada em modelos de terceiros, **nunca quantificada** (p. 7,
+  10, 12–13).
+- **Citável:** "different energy models can produce very different routes, with
+  several energy models resulting in energy infeasible drone routes" (p. 12).
+- **Fraquezas (opinião):** sem critério de escolha de modelo; sem conclusão.
+
+### 5.5 Muli, Park, Liu (arXiv 2022) — comparação de modelos de energia
+
+- **Escopo:** compara 5 modelos de voo nivelado com dados reais do DJI Matrice
+  100 (195 voos) e propõe um LSTM (p. 1–6).
+- **Resultado (voo 276, Tab. 2, p. 8–9):** MAE de 21,77 W (D'Andrea) a 9,53 W
+  (Tseng); LSTM 4,91 W. Os modelos físicos divergem ~2,3× entre si.
+- **Comunicação:** só qualitativa: "minimal in contribution but not negligible"
+  (p. 3), citando Çabuk et al. 2020; nos modelos, a eletrônica é uma constante.
+- **Citável:** "a general consensus on the energy consumption model is yet to be
+  reached" (p. 1).
+- **Fraquezas (opinião):** um voo de teste, um drone; RMSE muito maior que MAE e
+  MAE chamado de "mean square error" (p. 7).
+
+### 5.6 Alam, Aarafat, Hossain (arXiv 2024) — revisão de MARL ator-crítico
+
+- **Escopo:** revisão curta (6 p.) de MARL ator-crítico em redes de enxame;
+  taxonomia pela rede neural interna (MLP, RNN, híbrida com atenção/GAT,
+  Transformer) (p. 2). Quase tudo de 2023–2024.
+- **Energia:** só como termo do objetivo dos trabalhos revistos (p. 1, 3, 4).
+- **Comunicação:** central (roteamento, frequência, alcance limitado), mas o
+  custo da sinalização não é quantificado; "the frequent transmission of pilot
+  signals triggers a waste of resources" (p. 6).
+- **Fraquezas (opinião):** sem protocolo de busca, 21 referências, várias dos
+  próprios autores, sem comparação quantitativa.
+- **Atenção:** a revisão 5.7 cita uma versão em *Drones* 2025 com outros autores
+  (ref. [115]); não verifiquei qual é a versão de referência.
+
+### 5.7 Arshid et al. (Sensors 2025) — revisão de trajetória de enxames
+
+- **Escopo:** revisão PRISMA, 250 trabalhos incluídos (p. 3–5); problema como
+  MTSP (p. 2, 9–10); taxonomia: algoritmos tradicionais, bio-inspirados, IA,
+  híbridos (p. 10–29).
+- **Energia:** sem modelo; coluna qualitativa Low/Moderate/High nas tabelas
+  (p. 14, 20, 28). Energia de comunicação não tratada.
+- **Comunicação:** qualitativa: o descentralizado é "more suitable for UAV
+  swarms where the communication network is limited" (p. 6).
+- **Futuro declarado:** eficiência energética, escalabilidade, falta de métrica
+  padrão: "There is still no internationally recognised uniform metric for
+  trajectory planning" (p. 37).
+- **Fraquezas (opinião, com evidência):** várias citações não batem com a
+  referência (ex.: [70] citado como estudo de enxame com bateria é sobre carro
+  autônomo, p. 11 e 42); contagem PRISMA incoerente (p. 4–5). Conferir a fonte
+  primária antes de citar algo por ela.
+
+---
+
+## 6. Passo 2 — Linha do tempo (rascunho)
+
+Três frentes, em ordem de publicação das nossas fontes:
+
+| Ano | Fonte | Frente | O que trouxe |
+|---|---|---|---|
+| 2020 | Hartuv et al. | Gestão de energia da frota | Mínimo de drones reserva para tarefa persistente |
+| 2022 | Arribas et al. | Gestão de energia da frota | Escala de recarga ótima (caso homogêneo) |
+| 2022 | Muli et al. | Modelo de energia | Modelos divergem ~2,3× em dados reais; LSTM |
+| 2022 | Beigi et al. | Modelo de energia | Panorama dos fatores e modelos; rotas divergentes ou inviáveis |
+| 2024 | Bouček, Flídr | Gestão de energia da frota | Planejador A* de trocas, testado em PX4 SITL |
+| 2024 | Alam et al. | Planejamento por aprendizado | MARL ator-crítico em redes de enxame |
+| 2025 | Qi et al. | Planejamento de rota | PSO melhorado com energia de distância, curva e subida |
+| 2025 | Arshid et al. | Planejamento de rota (revisão) | Taxonomia de 250 trabalhos de trajetória |
+| 2025 | Sun et al. | Planejamento por aprendizado | MARL que otimiza trajetória e rádio juntos |
+
+Datas conferidas nos PDFs (06/12): Arribas 25/05/2022, Muli 30/05/2022, Beigi
+jun/2022 (v2 18/07/2022), Bouček 01/07/2024, Arshid 19/09/2025, Sun 28/09/2025.
+Sem data no PDF: Alam (2024) e Qi (2025) — conferir.
+
+Leitura da evolução (opinião, a discutir):
+- **Gestão de energia da frota (2020 → 2024):** de "quantos drones reserva" a
+  "quando trocar a bateria". Sobe o realismo do teste (sorteio → MATLAB → SITL),
+  mas a energia continua linear no tempo e ninguém olha a rede.
+- **Modelo de energia (2022):** as duas fontes concordam que não há consenso e
+  que a comunicação é "pequena, mas não desprezível", sem medir quanto.
+- **Planejamento (2024 → 2025):** sai da meta-heurística centralizada e offline
+  (Qi) para o aprendizado multiagente (Sun, Alam). A energia de propulsão fica
+  detalhada; a de comunicação continua fora (Qi) ou desprezada (Sun).
+
+---
+
+## 7. Passo 3 — Lacunas e fraquezas de teste (rascunho)
+
+Cada lacuna diz em que fontes foi procurada e o que se achou (páginas nas
+seções 1, 2 e 5). "Não trata" = procurado no texto inteiro e não encontrado.
+
+### 7.1 Lacunas de conteúdo (o que ninguém analisou)
+
+| # | Lacuna | Evidência nas fontes |
+|---|---|---|
+| L1 | **Energia de comunicação não é medida.** | Qi: não trata. Sun: desprezada por ser "duas ordens de grandeza menor" que a de voo, afirmação citada, não medida. Muli: "minimal … but not negligible" (p. 3), sem número. Beigi: só em modelos de terceiros. Alam: sinalização como "waste of resources" (p. 6), sem número. Arshid: não trata. |
+| L2 | **A rede durante a troca de bateria não é avaliada.** | Hartuv: os drones "exchange roles and names" (p. 3), sem passagem de estado. Arribas: motiva com drones relé (p. 1) e nunca mede conectividade. Bouček: a missão fica suspensa na troca (p. 4). |
+| L3 | **A gestão da frota usa energia linear no tempo**, enquanto a literatura de modelos mostra que o modelo muda a rota. | Hartuv (p. 3), Arribas (p. 2–3), Bouček (p. 2–3): linear no tempo ou tempo de voo fixo. Beigi: modelos diferentes geram rotas inviáveis (p. 12). Muli: divergência de ~2,3× (p. 8–9). Ninguém testa a sensibilidade da escala ao modelo. |
+| L4 | **O consumo é suposto igual para todos os drones.** Papel e posição na formação não entram. | Hartuv e Arribas: frota homogênea (heterogêneo só nas distâncias, em Arribas); Hartuv põe "heterogêneos" como trabalho futuro (p. 8). Qi: um só modelo de drone para todos. Nenhuma fonte trata papéis de rede (relé, nó com estado) gastando mais. |
+| L5 | **Execução centralizada**, embora as revisões digam que o enxame pede descentralização. | Qi: centralizado e offline. Sun: agentes com estado global. Bouček: "mission control" central (p. 3). Arshid: descentralizado "more suitable … where the communication network is limited" (p. 6). Alam: treino distribuído "still requires further study" (p. 5). |
+| L6 | **As frentes não conversam.** Quem planeja rota não recarrega, e quem recarrega não planeja rota. | Qi: sem recarga, troca nem replanejamento. Bouček: não planeja a missão (p. 1). Hartuv e Arribas: locais fixos, sem rota. |
+
+### 7.2 Fraquezas de teste (fonte a fonte)
+
+| Fonte | Escala | Repetições / baseline | Realismo | Problema notado |
+|---|---|---|---|---|
+| Hartuv 2020 | m ≤ 200 | 1000 sorteios; comparado a um limitante inferior | Distâncias sorteadas, sem geometria nem voo | Comparação com trabalho anterior em instâncias diferentes (p. 8) |
+| Arribas 2022 | N ≤ 15 | 1000 realizações; médias de outros artigos, sem reimplementação | Só fórmulas (MATLAB) | c = 5 min no texto e 15 s na legenda (p. 7) |
+| Muli 2022 | 1 drone | 1 voo de teste | Dados reais | MAE chamado de "mean square error" (p. 7) |
+| Beigi 2022 | — | Nenhuma comparação própria | — | Sem critério de escolha nem conclusão |
+| Bouček 2024 | 6–7 UAVs | 1 execução por cenário, sem baseline | PX4 SITL | A* não terminou em 5 h sem poda (p. 5); otimalidade sem prova da heurística |
+| Alam 2024 | — | Sem protocolo de busca | — | 21 referências, várias dos próprios autores |
+| Qi 2025 | 51 pontos | 10 execuções; PSO, GA, BFLPSO | Simulação estática | 113,5 s por execução; o resumo dá % de tempo de voo, não de energia |
+| Sun 2025 | 3 UAVs, 9 usuários | 100 execuções; baselines fracos (sem MADDPG) | Um cenário pequeno | "Up to 25%" exagera a média; sem seção de limitações |
+| Arshid 2025 | 250 trabalhos | PRISMA | — | Citações que não batem com a referência (p. 11 e 42); contagem PRISMA incoerente (p. 4–5) |
+
+### 7.3 Fraquezas transversais
+
+- **Sem métrica comum:** "There is still no internationally recognised uniform
+  metric for trajectory planning" (Arshid, p. 37). Os percentuais de ganho de
+  Qi e Sun não são comparáveis entre si.
+- **Sem conjunto de dados padrão de energia:** Beigi chama de "ideal" (p. 10);
+  Muli valida o LSTM num único conjunto (p. 11).
+- **Cenários pequenos e uma execução:** Sun, Bouček e Muli testam um único
+  cenário ou voo.
+
+---
+
+## 8. Passo 4 — Hipóteses (rascunho, para o autor decidir o foco)
+
+Ponto de partida: L1, L2 e L4 (seção 7) são os pontos em que o T1/T2 já tem
+dados preliminares. Os números abaixo são do T2 (`results_pubsub.md`, 60 min,
+com falha); a energia de rádio do T2 está em **unidade relativa** (1 por pacote
+enviado, 0,5 por recebido), não em joules.
+
+### H1 — A comunicação não é desprezível num enxame que mantém rede (L1)
+
+- **Enunciado:** num enxame que mantém roteamento por beacons, a energia de
+  rádio deixa de ser "duas ordens de grandeza menor" que a de voo (premissa de
+  Sun et al.), e o período do beacon é a principal alavanca para reduzi-la.
+- **Indício no T2:** os beacons são 74–86% da energia de rádio de cada nó do
+  Core (beacon a cada 0,2 s, levando a tabela de rotas).
+- **Como testar:**
+  1. converter pacotes em joules com um modelo de rádio (potência e taxa de um
+     rádio real); **falta fonte** para esses valores, a buscar;
+  2. comparar com a propulsão pelo modelo de Qi et al. (Tab. 1) ou um dos
+     modelos comparados por Muli et al.;
+  3. variar o período do beacon (0,2 → 0,5 → 1 s) e medir energia × MDR ×
+     tempo de recuperação.
+- **O que a refutaria:** a razão rádio/voo ficar perto de 1% mesmo com beacon a
+  0,2 s. Nesse caso o resultado confirma a premissa de Sun com números, o que
+  também é contribuição.
+
+### H2 — O consumo depende do papel e da posição; rodiziar equilibra a bateria (L4)
+
+- **Enunciado:** numa formação que gira, o gasto depende da posição (voo) e do
+  papel na rede (rádio); rodiziar posições e papéis adia a primeira bateria
+  esgotada, o que reduz o número de trocas (ligando com Hartuv e Arribas, que
+  supõem consumo igual).
+- **Indício no T2:** as pontas do V voam 25,9 km e os nós perto do centro 8,1 km
+  em 60 min (≈ 3,2×); o PSPeer gasta ≈ 14% a mais no total (50041 contra 43920,
+  unidade relativa).
+- **Como testar:** trocar posições (ponta ↔ meio) e o papel de PSPeer a cada k
+  voltas; medir a dispersão de energia entre nós, o instante da primeira
+  bateria esgotada e o custo da troca de papel (MDR e atraso durante a troca).
+- **O que a refutaria:** o custo da troca de papel (estado a transferir,
+  mensagens perdidas) anular o ganho de equilíbrio.
+
+### H3 — Troca planejada mantém a rede; saída sem aviso não (L2)
+
+- **Enunciado:** tratar a troca de bateria como "falha planejada": se o reserva
+  entra no lugar e recebe o estado antes de o drone sair, o MDR fica perto do
+  caso sem falha; uma saída sem aviso derruba o MDR e exige reconstruir rotas.
+- **Indício no T2:** com 1 s de falha a cada 30 s, o MDR cai de 100% para
+  98,61% e as rotas se refazem em 0,19 s; as perdas se concentram em
+  publicações do Core durante a falha.
+- **Como testar:** estender a falha do T2 para uma saída de T segundos com um
+  reserva chegando; comparar (a) sem aviso, (b) com aviso e passagem de estado;
+  medir MDR, recuperação e assinaturas perdidas.
+- **O que a refutaria:** a diferença entre (a) e (b) ser desprezível, ou seja, o
+  roteamento já absorver a troca sozinho.
+
+### H4 (secundária) — Energia linear no tempo erra a escala de troca (L3)
+
+- **Enunciado:** quando os drones voam distâncias diferentes, uma escala
+  calculada com energia linear no tempo (Hartuv, Arribas, Bouček) fica inviável
+  ou folgada demais frente a um modelo de propulsão.
+- **Como testar:** só análise: aplicar o modelo de Qi às distâncias do T2
+  (ponta × centro) e comparar o instante de troca com o do modelo linear.
+- **Limite:** depende de transpor um modelo de hexacóptero (Qi) para o nosso
+  cenário; seria uma estimativa, não medição.
+
+### Escopo sugerido (opinião)
+
+- **Núcleo:** H1 + H2. Usam dados que já temos e respondem às lacunas que
+  nenhuma das 9 fontes cobre (energia de comunicação e consumo por papel).
+- **Extensão:** H3, se der tempo (exige mudar a simulação).
+- **Discussão:** H4, só como argumento, sem experimento.
+
+### Decisão do autor (06/12/2026)
+
+- **Foco: H3 + H1.** H3 responde direto ao texto do tema ("while other drones
+  maintain uninterrupted network connectivity", que nenhuma fonte de recarga
+  verifica); H1 responde à "power allocation" do parágrafo de MARL e à
+  premissa de Sun de que a comunicação é desprezível.
+- H2 fica como complemento (indício na discussão); H4 só como argumento.
+- Pendências: fonte para o modelo de rádio (H1); esqueleto do artigo em inglês.
+- Esqueleto do artigo em inglês: `docs/artigo_esqueleto.md` (draft 2, revisado
+  pelo agy em 06/12/2026).
+
+---
+
+## 9. Fontes de rádio (busca de 06/12/2026, fora das 9 iniciais)
+
+Necessidade criada por nós (H1), não pelo texto do tema. Valores conferidos no
+texto dos PDFs (extraídos com `pdftotext`).
+
+| Fonte | O que dá | Acesso |
+|---|---|---|
+| Gao, N.; Zeng, Y.; Wang, J.; Wu, D.; Zhang, C.; Song, Q.; Qian, J.; Jin, S. "Energy Model for UAV Communications: Experimental Validation and Model Generalization". arXiv:2005.01305 (4 maio 2020) | **Medição** num quadrotor real: potência de comunicação "around 0.8 W, which is much lower than the power consumption when flight in the air (several hundreds of watts)"; por isso os autores a ignoram (seção de experimentos). Valida o modelo de propulsão de Zeng com ~12.000 pontos de potência × velocidade. | Aberto |
+| Zeng, Y.; Xu, J.; Zhang, R. "Energy Minimization for Wireless Communication with Rotary-Wing UAV". arXiv:1804.02238 (6 abr. 2018; publicado na IEEE TWC 2019 — **não conferi** volume/páginas) | Modelo de propulsão de multirrotor P(V), com pairar P_h = P0 + Pi; comunicação como **constante assumida** P_c = 50 W na simulação (seção de resultados numéricos). "the UAV propulsion power is usually much higher than the communication related power" (Introdução). | Aberto |
+| Cunha, D. O.; Costa, L. H. M. K.; Duarte, O. C. M. B. "On the Limits of Power Saving Techniques for Ad Hoc Networks". Relatório técnico GTA/UFRJ (CCD05b) — **não conferi** onde foi publicado | Tabela 2: aproximação das medições de Feeney & Nilsson para 802.11b a 11 Mbps: **sleep 0,050 W, idle 0,740 W, Rx 0,900 W, Tx 1,350 W**. Destaca que o custo ocioso é alto em modo ad hoc. | Aberto |
+| Feeney, L. M.; Nilsson, M. "Investigating the energy consumption of a wireless network interface in an ad hoc networking environment". IEEE INFOCOM 2001, pp. 1548–1557 | Fonte primária das medições (modelo linear por pacote: energia = m·tamanho + b, para envio/recepção broadcast e ponto a ponto). | **Pago** (só citado via Cunha et al.) |
+
+### Estimativa rápida (opinião; cota superior, sem simulação)
+
+- Rádio 802.11b no pior caso (transmitindo 100% do tempo): 1,35 W; no caso
+  típico de enlace ad hoc, perto do ocioso: ~0,74–0,9 W.
+- Propulsão: "several hundreds of watts" (Gao, quadrotor medido); 429,87 W a
+  15 m/s (Qi, hexacóptero, Tab. 1).
+- Razão rádio/voo ≈ 1,35 / 300 ≈ 0,45% no pior caso → **abaixo de 1%**.
+- Consequência para H1: com rádio da classe 802.11, H1 tende a ser **refutada**
+  (confirma a premissa de Sun). O período do beacon pesa pouco, porque o
+  ocioso domina o rádio.
+- Ressalvas: (1) num drone pequeno (dezenas de W de propulsão) a razão sobe
+  para alguns %; (2) a literatura vai de 0,8 W medido (Gao) a 50 W assumido
+  (Zeng, rádio tipo estação-base) — a conclusão depende da classe de rádio.
+
+### Decisão do autor (06/12/2026): opção 1
+
+- H1 vira **cota superior** com as fontes da seção 9: rádio 802.11 ≤ 1,35 W
+  contra centenas de W de voo → razão < 1% → H1 refutada para essa classe de
+  rádio (confirma a premissa de Sun com números). Sem mudar a simulação.
+- O peso experimental do artigo fica na H3. Esqueleto atualizado (draft 3).
