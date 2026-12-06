@@ -245,7 +245,8 @@ Página = página do PDF. "Opinião" marca leitura nossa, não afirmação do te
   minimizar as reservas, O(m²) → O(m) (p. 4–5); NP-difícil mesmo com 1 reserva
   (p. 5–6); heurística Voronoi + bin packing BMIDP (p. 6).
 - **Energia:** linear no tempo, "standard assumptions" (p. 3); troca de bateria
-  instantânea (p. 3). Sem comunicação.
+  instantânea: "we assume that battery exchange/refuel time is negligible in
+  order to simplify the calculations" (p. 3, conferido no PDF). Sem comunicação.
 - **Comunicação:** não trata. Na troca, os drones "exchange roles and names"
   (p. 3), sem passagem de estado nem enlace.
 - **Validação:** distâncias sorteadas, 1000 iterações, m até 200; fator ≤ 1,6
@@ -287,6 +288,9 @@ Página = página do PDF. "Opinião" marca leitura nossa, não afirmação do te
   baseline; o A* não terminou em 5 h no 2º sem podar as ações (p. 4–5).
 - **Futuro declarado:** trajetórias realistas, recarga, identificação online,
   replanejamento mais rápido (p. 6).
+- **Tempo de troca (para a H3):** no cenário do parque, cada troca bloqueia a
+  estação por 3:00 (Tabela IV, p. 5; ex.: 4:55.66 → 7:55.6). Não conferi se
+  inclui a janela de segurança.
 
 ### 5.4 Beigi, Rajabi, Aghakhani (arXiv 2022) — fatores e modelos de energia
 
@@ -536,3 +540,12 @@ texto dos PDFs (extraídos com `pdftotext`).
   contra centenas de W de voo → razão < 1% → H1 refutada para essa classe de
   rádio (confirma a premissa de Sun com números). Sem mudar a simulação.
 - O peso experimental do artigo fica na H3. Esqueleto atualizado (draft 3).
+
+### H3 detalhada (06/12/2026)
+
+- Desenho completo no esqueleto, §5.1 (draft 4). Testa só (b) saída sem aviso
+  × (a) sem saída; (b2) e (b') decompõem topologia × estado; (c) troca
+  planejada vira conta de custo (bytes de estado, reservas).
+- Antes de rodar, o código precisa: seguidores voltarem ao plano quando o pai
+  some (hoje param no lugar após 1 s); nó ausente sair do slot e parar de
+  assinar/publicar; agenda de saídas únicas (nó, início, T_away, modo).

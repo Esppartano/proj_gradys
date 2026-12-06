@@ -1,4 +1,4 @@
-# Article skeleton (leitmotiv D) — draft 3
+# Article skeleton (leitmotiv D) — draft 4
 
 > Working notes in English for the article and, later, the slides. Each section
 > lists **purpose**, **content** (bullets, not prose) and **evidence** (source and
@@ -6,6 +6,7 @@
 > a check or a measurement. **(opinion)** = our reading, not a claim from a
 > source. Draft 2 applies the agy review of 2026-12-06. Draft 3 (same day)
 > turns H1 into a bounding analysis with radio sources (decision: option 1).
+> Draft 4 details H3 (§5.1), revised after an agy check against the code.
 
 **Hypothesis labels** are the ones in the notes (§8): **H3** = network continuity
 during battery swaps, **H1** = communication energy, **H2** = role/position
@@ -223,39 +224,112 @@ All claims are "in the 9 sources reviewed".
 
 **Purpose:** turn L2 and L1 into testable claims.
 
-### 5.1 H3 — Planned swaps keep the network; unannounced departures do not
-- **Statement:** if the spare is in place and has received the node's state
-  before the depleted UAV leaves, delivery stays close to the no-swap case; an
-  unannounced departure lowers delivery and loses state.
-- **Geometric fact (not a result):** in our V (20 m spacing, 30 m range),
-  removing a wing node leaves a 40 m gap, and removing the apex leaves 32.8 m
-  between its two neighbors (positions at t = 0); both exceed the range, so the
-  formation partitions. The
-  question is therefore **what is lost or delayed** during the partition
-  (buffered packets vs. sync messages sent without retransmission), and how a
-  spare avoids it.
-- **Conditions (GrADySim, our scenario):**
-  - (a) no swap (baseline);
-  - (b) unannounced departure: the node leaves for T_away (fly to the station,
-    swap, return), no spare;
-  - (c) planned swap: a spare arrives before the departure (overlap), takes the
-    node's place and receives its state.
-- **What "state" means per role** (to specify): Pub/Sub peer (topic queues and
-  subscriptions); inner relay (route table and packets in transit only); wing
-  tip (also the docking point of satellites). Also specify identity: does the
-  spare take the same ID in the routing layer or a new one?
-- **Vary:** role of the departing node; T_away; departure phase (as with
-  `FAILURE_OFFSET`, since in the default run no docking coincides with an
-  outage).
-- **Metrics:** delivery ratio (MDR), recovery time, partition duration, lost
-  subscriptions / state. Several seeds (the current scenario uses one).
-- **Supported if:** (c) stays within a tolerance δ of (a) **and** (b) falls
-  clearly below (a). **Refuted if:** (b) also stays within δ of (a) (the
-  routing layer absorbs the departure), or (c) falls as much as (b) (the spare
-  does not help). δ to be fixed from the seed-to-seed spread of (a).
-- **TODO:** T_away from realistic values — station swap time from Bouček's
-  station parameters (not yet in the notes) and flight distance in our scenario;
-  do not use Arribas' c (5 min in the text vs. 15 s in the Fig. 4 caption, p. 7).
+### 5.1 H3 — Unannounced departures lose messages; we measure how many, why, and what a planned swap must carry
+
+**Tested statement (draft 4b).** In a tree-shaped swarm network, a battery swap
+in which the depleted UAV simply leaves its slot for a realistic absence time
+(condition b) loses clearly more messages than having no departure
+(condition a), and the loss grows with the absence time. Conditions b2 and b'
+decompose the loss into **topology** (partition) and **state** (what the node
+held). The planned swap (c) is **not tested**: it is a cost account (state to
+transfer, spares), because in our simulation a spare already in place keeps the
+channel up by construction.
+
+> Layer note: the loss is not "the routing layer failing". Routing buffers keep
+> unicast messages until a route returns; what loses messages is the partition
+> combined with Pub/Sub synchronization sent once, without retransmission or
+> resynchronization when a node comes back.
+
+#### 5.1.1 Swap model and absence time
+
+- A depleted UAV leaves its slot, flies to a ground station, swaps the battery
+  and returns. Absence: T_away = 2·d/v + T_swap.
+- **Station position (assumption, opinion):** on the ground at the rotation
+  center. The farthest slot is 68.6 m away horizontally and the Core flies at
+  10 m, so d ≈ 69.3 m; at 15 m/s the round trip is ≈ 9.3 s.
+- **T_swap from the sources:** Hartuv assumes it away: "we assume that battery
+  exchange/refuel time is negligible in order to simplify the calculations"
+  (p. 3; checked in the PDF). In Bouček's park scenario each replacement blocks
+  a station for 3:00 (Table IV; whether this includes their safety window is
+  **TODO**). Arribas' c is not used (5 min in the text vs. 15 s in the Fig. 4
+  caption, p. 7).
+- **Values to test:** T_away ∈ {10 s, 60 s, 190 s} (fast swap; intermediate;
+  Bouček-like). The current outage is 1 s.
+
+#### 5.1.2 What each node holds (state at risk), from our implementation
+
+All Core nodes hold **client state** (own subscriptions and read lists) and
+**two buffers**: routing (messages waiting for a route) and Pub/Sub (requests
+waiting for a route).
+
+| Role (nodes) | Extra state | Effect of its absence |
+|---|---|---|
+| Apex, Pub/Sub peer (C1) | Copy of topic queues and subscriptions; **home** of its clients (C2, C6); recent replies to satellites | Splits the V into two wings (C2–C6 gap 32.8 m > 30 m range). C2 and C6 lose their home peer: pushes to them stop (C4/C8 do not take over, since home assignments are not replicated) until they subscribe again to that topic, which makes a reachable peer the new home |
+| Wing peer (C4, C8) | Same as C1; home of C3, C5 / C7, C9 | Cuts off the tip (40 m gap). Satellites still dock at the isolated tip, but their requests find no peer within the 2 s contact → satellite deliveries also hit |
+| Inner relay (C2, C3, C6, C7) | — | Cuts off the outer part of its wing (40 m gap) |
+| Wing tip (C5, C9) | Satellite tether (direct route to the docked satellite) | Does not partition the Core; satellites should wait and dock at the **other** tip later → expected: mostly extra latency, not loss (to confirm in the runs) |
+
+On return:
+- the peer copy is **out of sync** for whatever was synchronized during the
+  absence (sync is sent once, no anti-entropy), and stays so;
+- in b2 (reboot) the peer copy, client state, home assignments and buffers
+  start empty.
+
+#### 5.1.3 Implementation constraints found in the code (must be fixed first)
+
+- **Formation:** a follower that stops hearing its formation parent for more
+  than 1 s holds its position. A long absence would therefore freeze the
+  absent node's subtree while the rest keeps rotating, so we would measure a
+  formation collapse, not a swap. Needed: followers fall back to the shared
+  flight plan (their planned slot) when the parent is silent.
+- **Absent node:** it must leave its slot physically and **stop generating**
+  subscriptions and publications while away; today a node with its radio down
+  keeps creating them, and they enter the ground truth.
+- **Schedule:** generalize the periodic outage into single events
+  (node, start, T_away, mode); recovery measurement reused.
+
+#### 5.1.4 Conditions
+
+| Code | Condition | Role in the test |
+|---|---|---|
+| (a) | No departure | Baseline (same seed) |
+| (b) | Unannounced departure, memory kept | **Main comparison** with (a) |
+| (b2) | Unannounced departure, reboot (state lost) | Decomposition: state |
+| (b') | Announced departure, no spare: buffers flushed to a neighbor; a departing **peer's** clients re-home to another peer before it leaves | Decomposition: how much an announcement saves. When C4/C8 leave, the tip stays isolated anyway |
+| (c) | Planned swap with a spare | **Cost account only**: bytes of state to hand over (serialized structures above), messages, spares needed |
+
+#### 5.1.5 Metrics
+
+- **Primary:** per-pair delivery ratio of the messages created inside the
+  absence window [start, start + T_away + recovery] (not diluted by the whole
+  run).
+- Secondary: MDR; latency increase; split by subscriber type (Core /
+  satellite); partition duration; recovery time after the return; duplicates
+  and re-subscriptions (b2); state bytes (c); spares needed for (c) — link to
+  Hartuv and Arribas, who count spares but ignore the network.
+
+#### 5.1.6 Decision rule
+
+- Paired comparison: the same seed with and without the departure; ≥ 5 seeds.
+- Threshold: a drop of **more than 1 percentage point** in the primary metric
+  (a seed-to-seed spread is not usable: without departures delivery is ~100%
+  in every seed).
+- Verdict **per role**:
+  - supported for a role if (b) drops > 1 p.p. for T_away ≥ 60 s **and** the drop
+    grows from 60 s to 190 s;
+  - refuted for a role if (b) drops ≤ 1 p.p. at every T_away;
+  - otherwise "inconclusive" for that role, reported as such.
+- H3 holds overall if it is supported for the apex and the inner/peer roles.
+  The tip is expected to show latency rather than loss.
+
+#### 5.1.7 Experiment size and order (opinion)
+
+- 4 roles × 3 T_away × 3 tested modes ((b), (b2), (b')) × 5 seeds + baselines
+  ≈ 200 runs of 20 min (machine memory: sequential); (c) is computed, not run.
+- Order: fix the constraints of §5.1.3 → (a)+(b) → (b2) → (b') → (c) account.
+- Possible design finding (opinion): a resynchronization on return
+  (anti-entropy for the peer copy and the home assignments) might remove most
+  of the state part of the loss — a cheap alternative to a spare.
 
 ### 5.2 H1 — Communication energy is not negligible in a routed swarm (bounding analysis)
 - **Statement (as tested):** with beacon-based routing, radio energy is not "two
