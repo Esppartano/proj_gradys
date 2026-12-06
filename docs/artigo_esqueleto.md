@@ -311,9 +311,9 @@ L2 refined with notes §10.
   - heavier communication payloads: Zeng et al. **assume** P_c = 50 W (a
     base-station-like payload), against 0.8 W **measured** by Gao — the
     conclusion depends on the radio class.
-- **TODO:** confirm the 300 W order of magnitude for a drone class close to our
-  scenario (Zeng's Table I parameters or Gao's fitted curve, Fig. 8); state the
-  bound as a range, not a single number.
+- Range for our case study (§6.2): 300–500 W for Gao's 3 kg drone → radio
+  share ≤ 1.35/300 = 0.45%. Zeng's Table I airframe (~10 kg, hover 1371 W)
+  would make it ~0.1%.
 - **Consequence for the paper:** gap L1 is closed by a bound, and the paper's
   experimental weight goes to H3. The relative packet counts of our simulation are kept only as a breakdown inside the radio budget, not as energy.
 
@@ -322,25 +322,81 @@ L2 refined with notes §10.
   the wing tips 25.9 km in 60 min (~3.2×; other inner nodes 9.6–18.8 km); a
   Pub/Sub peer spends ~14% more total radio energy than a non-peer Core node
   (50,041 vs. 43,920, relative units).
+- Distance is not energy for a multirotor: in Zeng's model the tips need
+  ~12% less power than hover (§6.1).
 - Link to L4 and to rotation of positions/roles as future work.
 
 ---
 
 ---
 
-## 6. Application to our scenario (analytic; to compute in step 3)
+## 6. Application to our scenario (analytic; computed, notes §11)
 
 **Purpose:** apply the reviewed energy-management methods to the case-study
 swarm and give numbers, without new simulations.
 
-- **Flight energy per UAV:** Zeng's rotary-wing model at each node's speed
-  (inner nodes slow, tips ~7.2 m/s) → endurance per role. **TODO:** choose one
-  drone class (Zeng's Table I parameters vs. Qi's hexacopter battery).
-- **Replacement schedule and spares:** Arribas' HORR fleet formula and/or
-  Hartuv's spare count for the 9 Core UAVs.
-- **Network importance:** betweenness in the V (path of 9 nodes): apex 16,
-  next to the apex 15, then 12, 7, tips 0 → which swaps partition the network
-  and for how long (T_away).
+**6.1 Flight power per position (shape of Zeng's model).** Node speed =
+ω · radius (one turn per 60 s). With Zeng's Eq. (6) and Table I (hover
+1371 W, a ~10 kg airframe), power relative to hover:
+
+| Node | Radius | Speed | vs. hover |
+|---|---|---|---|
+| C2, C6 | 21.6 m | 2.26 m/s | −1.4% |
+| C1 (apex) | 25.5 m | 2.67 m/s | −1.9% |
+| C3, C7 | 32.9 m | 3.44 m/s | −3.1% |
+| C4, C8 | 50.0 m | 5.23 m/s | −6.9% |
+| C5, C9 (tips) | 68.6 m | 7.19 m/s | −11.9% |
+
+- The tips fly ~3.2× more distance than C2/C6 but need ~11% less power
+  than them (~12% less than hover): in a
+  multirotor, distance is not energy (supports L3; corrects a distance-based
+  reading of H2).
+- Caveat: only the relative shape is used. Gao et al. report that the measured
+  curve "first increases then decreases, and then increases", so a real drone
+  may deviate from the model at 2–7 m/s.
+
+**6.2 Endurance and swap rate (Gao's measured drone, one coherent airframe).**
+3 kg quadrotor, 10,000 mAh 6S battery (≈ 799 kJ, assuming 3.7 V nominal per
+cell — our estimate), 80% usable (20% minimum SoC, as in Bouček), flight
+power 300–500 W ("several hundreds of watts", Gao): endurance 21–36 min →
+1.7–2.8 swaps per UAV per hour.
+
+**6.3 Partition exposure without spares.** Station at the center, 10 m
+below the formation, 15 m/s (the simulator's constant speed; no acceleration
+or climb limits). The 7 non-tip UAVs (betweenness > 0) partition the V when
+they leave; their round trips take 3.2–6.8 s (tips 9.2 s). T_away = round
+trip + swap time c, and each UAV swaps once per cycle f + c. Summed partition
+time per hour (uniform power for all UAVs; events may overlap):
+
+| Flight power | c = 0 s | c = 60 s | c = 180 s |
+|---|---|---|---|
+| 300 W (36 min) | 0.9 min/h | 12.4 min/h | 33.6 min/h |
+| 500 W (21 min) | 1.5 min/h | 20.3 min/h | 53.2 min/h |
+
+**6.4 Spares needed (Arribas' HORR).** M = N + ⌈(c + 2g)/(f − 2g) · N⌉ with
+N = 9 and g = 4.6 s (the farthest UAV, conservative): one spare (fleet of 10)
+in all cases except c = 180 s at 500 W, which needs two (fleet of 11).
+Caveats:
+- HORR assumes homogeneous f and g; here power and distance vary by position.
+- HORR spaces swaps by x = (f − 2g)/N: 236 s at 300 W, 141 s at 500 W. If
+  the station serves one UAV at a time and is blocked 3 min per swap (as in
+  Bouček), 500 W with c = 180 s needs at least two swap bays; spares alone do
+  not suffice.
+- A spare removes the partition only if it reaches the slot before the
+  leaving UAV departs and takes over its routing state (and, for Pub/Sub peers C1, C4, C8, the
+  Pub/Sub state), not only its position.
+
+**6.5 Who gets the spare first (betweenness of the V).** Unweighted
+betweenness of the 9-UAV path (the BETA criterion of Sanchez-Aguero et al.):
+C1 = 16; C2, C6 = 15; C3, C7 = 12; C4, C8 = 7; tips = 0. It ignores traffic
+weights (satellites attached to the tips, Pub/Sub peers C1, C4, C8), which
+the §5.1 objective includes. In Zeng's shape the three most central UAVs (C1,
+C2, C6) are also the most power-hungry (C2/C6 slightly above C1), so they
+drain first and partition the network when they leave. This holds only if the
+decreasing part of the curve at 2–7 m/s is real (Gao's caveat, §6.1).
+Opinion: in other geometries battery order and betweenness order may
+conflict, which is where a joint planner matters.
+
 - **Preliminary simulation evidence (one paragraph):** 1 s outages of a random
   core node every 30 s → MDR 98.61% vs. 100% without outages; routes recover in
   0.19 s on average (119/119). A 1 s outage is not a swap (no departure, no
@@ -361,6 +417,9 @@ swarm and give numbers, without new simulations.
   watts (see where it breaks, §5.3).
 - Single formation (V, a tree) and a single seed / outage phase in the preliminary evidence (§6; the proposed evaluation uses ≥ 5 seeds); a mesh
   formation would be a useful comparison (opinion).
+- Case-study numbers (§6) are analytic: Zeng's shape is transferred from a
+  ~10 kg airframe to Gao's 3 kg drone; 300–500 W and 3.7 V per cell are our
+  assumptions; HORR assumes homogeneous UAVs and parallel swaps.
 - Sources: the review covers 11 open-access works (9 + 2 on connectivity-aware replacement); three surveys (Beigi,
   Alam, Arshid) with weaknesses noted. The H1 bound uses a secondary citation
   (Feeney & Nilsson, paid, through the Cunha et al. technical report, whose
@@ -374,8 +433,11 @@ swarm and give numbers, without new simulations.
   graph level; a moving swarm and message-level effects remain open.
 - Communication energy can be neglected in the budget (bound, §5.3), but the
   network cannot be ignored when UAVs leave to recharge.
-- Next steps: formulate the planning problem (§5.1), compute the case-study
-  numbers (§6), then run the evaluation (§5.2).
+- Case study (§6): without spares, swaps partition the V for ~1–53 min per
+  hour; one or two spares (and enough swap bays) can remove it, and the spare
+  should go first to C1, C2, C6.
+- Next steps: formulate the planning problem (§5.1), then run the evaluation
+  (§5.2).
 
 ---
 

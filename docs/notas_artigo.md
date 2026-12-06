@@ -605,7 +605,7 @@ channel up by construction.
   and returns. Absence: T_away = 2·d/v + T_swap.
 - **Station position (assumption, opinion):** on the ground at the rotation
   center. The farthest slot is 68.6 m away horizontally and the Core flies at
-  10 m, so d ≈ 69.3 m; at 15 m/s the round trip is ≈ 9.3 s.
+  10 m, so d ≈ 69.4 m; at 15 m/s the round trip is ≈ 9.2 s.
 - **T_swap from the sources:** Hartuv assumes it away: "we assume that battery
   exchange/refuel time is negligible in order to simplify the calculations"
   (p. 3; checked in the PDF). In Bouček's park scenario each replacement blocks
@@ -689,3 +689,100 @@ On return:
 - Possible design finding (opinion): a resynchronization on return
   (anti-entropy for the peer copy and the home assignments) might remove most
   of the state part of the loss — a cheap alternative to a spare.
+
+---
+
+## 11. Passo 3 — Aplicação analítica ao cenário (06/12/2026)
+
+Cálculos sem simulação (script de rascunho no scratchpad, `energy_case.py`).
+Geometria e rotação do nosso V (`src/scenario.py`, `src/config.py`);
+modelos e parâmetros das fontes, conferidos no texto dos PDFs.
+
+### 11.1 Potência de voo por posição (formato do modelo de Zeng)
+
+Zeng et al., Eq. (6) e Tabela I (drone de W = 100 N ≈ 10 kg): P0 = 580,65 W,
+Pi = 790,67 W, pairar = 1371,3 W; potência mínima a 21,5 m/s. Velocidade de
+cada nó = ω·raio (1 volta/60 s).
+
+| Nó | Raio | Velocidade | P (Zeng) | vs. pairar |
+|---|---|---|---|---|
+| C2, C6 | 21,6 m | 2,26 m/s | 1352 W | −1,4% |
+| C1 | 25,5 m | 2,67 m/s | 1345 W | −1,9% |
+| C3, C7 | 32,9 m | 3,44 m/s | 1328 W | −3,1% |
+| C4, C8 | 50,0 m | 5,23 m/s | 1277 W | −6,9% |
+| C5, C9 (pontas) | 68,6 m | 7,19 m/s | 1208 W | −11,9% |
+
+- **Leitura:** no modelo, voar devagar gasta **menos** que pairar; as pontas
+  voam 3,2× mais distância que C2/C6 e gastam ~11% **menos** potência que
+  eles (~12% menos que pairar). Distância não é energia num multirrotor → reforça L3 e corrige a
+  leitura ingênua da H2 (que usava distância).
+- **Ressalva:** Gao et al. dizem que a curva medida "first increases then
+  decreases, and then increases" (seção de resultados), ou seja, em baixa
+  velocidade o drone real pode não seguir o formato teórico. Os % acima são do
+  modelo, não medidos. E os valores absolutos são de um drone de ~10 kg; uso
+  só o **formato**.
+
+### 11.2 Autonomia e trocas (drone de Gao, um só drone para ser coerente)
+
+- Drone medido por Gao: quadrotor de 1,64 kg + bateria de 1,36 kg; bateria de
+  10.000 mAh, 6 células (3,5–4,2 V por célula; Tab. I e II). Energia nominal
+  estimada com 3,7 V/célula: ≈ 799 kJ (**estimativa nossa**; o artigo não dá
+  a tensão nominal).
+- Potência: "several hundreds of watts" (Gao) → faixa 300–500 W (**suposição**).
+- Usável: 80% (SoC mínimo de 20%, como em Bouček).
+- Autonomia útil: **21 a 36 min** → 1,7 a 2,8 trocas por nó por hora.
+
+### 11.3 Exposição à partição sem reserva
+
+- Estação no centro, 10 m abaixo; 15 m/s constantes (velocidade do simulador,
+  sem aceleração nem limite de subida).
+- Os 7 nós que não são ponta partem o V quando saem (centralidade > 0); ida e
+  volta de 3,2–6,8 s (pontas: 9,2 s).
+- T_away = ida e volta + tempo de troca c; cada nó troca 1 vez por ciclo f + c.
+- Potência igual para todos (simplificação). Soma por hora (pode sobrepor):
+
+| Potência | c = 0 s | c = 60 s | c = 180 s |
+|---|---|---|---|
+| 300 W (36 min) | 0,9 min/h | 12,4 min/h | 33,6 min/h |
+| 500 W (21 min) | 1,5 min/h | 20,3 min/h | 53,2 min/h |
+
+- Correção após revisão do agy: a 1ª versão usava 9,2 s (distância das pontas)
+  para todos e ciclo f em vez de f + c → superestimava.
+
+### 11.4 Reservas necessárias (Arribas, HORR)
+
+M = N + ⌈(c + 2g)/(f − 2g) · N⌉, com N = 9, g = 4,6 s (nó mais longe, conservador):
+- **1 reserva** (frota de 10) em todos os casos, exceto c = 180 s com 500 W
+  → **2 reservas** (frota de 11).
+- Ressalvas:
+  - HORR supõe f e g iguais para todos; aqui variam por posição.
+  - Intervalo entre trocas x = (f − 2g)/N: 236 s (300 W), 141 s (500 W). Com
+    estação de uma baia bloqueada 3 min por troca (Bouček), 500 W com
+    c = 180 s precisa de ≥ 2 baias; só reservas não bastam.
+  - O reserva só elimina a partição se chegar antes de o nó sair e assumir o
+    estado de roteamento (e, nos PSPeers C1, C4, C8, o de Pub/Sub), não só a
+    posição.
+
+### 11.5 Quem deve ter prioridade (centralidade de intermediação no V)
+
+C1 = 16; C2, C6 = 15; C3, C7 = 12; C4, C8 = 7; C5, C9 = 0.
+
+- É a centralidade **sem pesos** do Core (critério do BETA, Sanchez-Aguero);
+  ignora o tráfego dos satélites (nas pontas) e dos PSPeers (C1, C4, C8), que
+  o objetivo do §5.1 do esqueleto inclui.
+- Pelo formato de Zeng, os 3 mais centrais (C1, C2, C6) são também os que mais
+  gastam (C2/C6 um pouco acima de C1) → esgotam primeiro e partem a rede ao
+  sair. Vale só se o trecho decrescente da curva a 2–7 m/s for real
+  (ressalva de Gao, 11.1).
+- **Opinião:** em outra geometria a ordem por bateria e a por betweenness
+  podem conflitar; é aí que um planejador conjunto faz diferença.
+
+### 11.6 Resultados para o artigo (resumo)
+
+1. Sem reserva, as trocas partem o V de ~1 a ~53 min por hora, conforme a
+   potência e o tempo de troca (troca instantânea: 1,5–2,6% do tempo).
+2. Com 1 reserva (2 no pior caso) e baias suficientes, a troca planejada pode
+   cobrir todas as saídas.
+3. Distância ≠ energia: as pontas, que mais voam, gastam menos (modelo).
+4. Prioridade da reserva: C1, C2, C6 (mais centrais e, no modelo, os que mais
+   gastam).
