@@ -3,6 +3,13 @@
 **Tema escolhido:** *D — Global Path Planning and energy management strategies for
 swarm of UAVs*.
 
+**Mudança de curso (07/12/2026, professor por áudio):** artigo leve, overview
+de taxonomia/classificação com 3 fontes (Beigi, Alam, Arshid); foco em
+cooperação em tempo real para decidir quem percorre qual caminho; T2 como caso;
+troca de bateria só como exemplo. Esqueleto novo: `docs/artigo_esqueleto.md`
+(draft 6); o draft 5 está em `docs/arquivo/`. As seções abaixo ficam como
+material de apoio.
+
 **Status (06/12/2026):** as 9 fontes abertas foram lidas; linha do tempo em
 rascunho (seção 6). Artigo e apresentação serão **em inglês**; estas notas
 ficam em português. Usamos só as fontes que temos (as pagas, 10–12, ficam de
@@ -716,9 +723,13 @@ cada nó = ω·raio (1 volta/60 s).
   voam 3,2× mais distância que C2/C6 e gastam ~11% **menos** potência que
   eles (~12% menos que pairar). Distância não é energia num multirrotor → reforça L3 e corrige a
   leitura ingênua da H2 (que usava distância).
-- **Ressalva:** Gao et al. dizem que a curva medida "first increases then
-  decreases, and then increases" (seção de resultados), ou seja, em baixa
-  velocidade o drone real pode não seguir o formato teórico. Os % acima são do
+- **Ressalva (corrigida 06/12):** Gao et al. ajustaram o MESMO modelo aos
+  dados do quadrotor deles ("the measured result matches quite well with the
+  theoretical model curve"); com os parâmetros ajustados, a curva "first
+  increases then decreases, and then increases" (texto da Fig. 8). Ou seja, a
+  tendência em baixa velocidade depende dos parâmetros do drone; outro drone
+  pode não ter a queda a 2–7 m/s. (Leitura anterior, errada: "o drone real
+  desvia do modelo".) Velocidades da subida só na Fig. 8 (não lida). Os % acima são do
   modelo, não medidos. E os valores absolutos são de um drone de ~10 kg; uso
   só o **formato**.
 
@@ -772,7 +783,7 @@ C1 = 16; C2, C6 = 15; C3, C7 = 12; C4, C8 = 7; C5, C9 = 0.
   o objetivo do §5.1 do esqueleto inclui.
 - Pelo formato de Zeng, os 3 mais centrais (C1, C2, C6) são também os que mais
   gastam (C2/C6 um pouco acima de C1) → esgotam primeiro e partem a rede ao
-  sair. Vale só se o trecho decrescente da curva a 2–7 m/s for real
+  sair. Vale só se o drone tiver o trecho decrescente da curva a 2–7 m/s
   (ressalva de Gao, 11.1).
 - **Opinião:** em outra geometria a ordem por bateria e a por betweenness
   podem conflitar; é aí que um planejador conjunto faz diferença.
