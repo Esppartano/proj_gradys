@@ -31,7 +31,7 @@ from src import scenario
 from src.config import E_RX, E_TX
 from src.scenario import TREE_NEIGHBORS, failure_windows
 
-# ── Energia por nó (extra do T2; não entra nas métricas do enunciado) ──────
+# ── Energia por nó (base da métrica "Energia por entrega" do T2) ──────────
 # Critério de medição:
 # - Comunicação: todo pacote que o nó transmite conta E_TX e todo pacote que ele
 #   recebe conta E_RX (um broadcast conta uma recepção por ouvinte). O nó em falha

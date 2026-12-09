@@ -122,6 +122,8 @@ def eligible(sub: dict, pub: dict) -> bool:
 #   um evento extra muda a ordem dos simultâneos); sem recuperação em RECOVERY_HORIZON s,
 #   conta como não recuperada. O estado das assinaturas tem métrica própria
 #   (convergência e assinaturas que nunca chegaram aos 3 PSPeers).
+# - Energia por entrega: energia de rádio (protocolo + enlace) do Core e dos satélites /
+#   entregas devidas (`ps_hits`); calculada em `motor._energy_per_delivery`.
 # O amostrador só lê o estado dos nós (sem gravar caches); nenhuma decisão de protocolo usa isto.
 
 RECOVERY_HORIZON = 10.0   # s: depois disso, a falha conta como não recuperada
@@ -306,6 +308,7 @@ class PubSubMetrics:
             "ps_expected": len(expected),
             "ps_delivered": len(delivered & expected),
             "ps_pair_rate": 100.0 * len(delivered & expected) / len(expected) if expected else nan,
+            "ps_hits": len(hits),
             "ps_false_pos": len(delivered - hits),
             "ps_duplicates": self.duplicates,
             "ps_out_of_order": late,

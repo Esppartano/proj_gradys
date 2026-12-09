@@ -9,6 +9,8 @@
 | Latência p99 (s) | 61.94 | Percentil 99 da latência ao vivo. |
 | Recuperação após falha, média (s) | 0.19 | Entre as falhas recuperadas: do fim da falha até todo o Core ter de novo rota aos outros 8 nós, o PSPeer mais próximo de antes e as linhas de satélite iguais ao estado real (amostras a cada 0,1 s). |
 | Recuperação após falha, máx. (s) | 0.30 | Pior caso da linha anterior. |
+| Energia por entrega | 16.46 | Energia de rádio (protocolo + enlace) de todos os nós do Core e satélites / entregas devidas (as que algum filtro do assinante aceitava até a chegada; mesma base de Fora de ordem e Vazão). Unidade relativa: 1 por pacote transmitido, 0,5 por recebido. Sensores e coleta ficam de fora. |
+| Energia por entrega, só protocolo | 2.99 | Como a linha anterior, sem os pacotes de enlace (beacons e handshake de acoplamento): só pacotes do Pub/Sub e do SwCore. |
 | Falhas recuperadas | 119 | Falhas recuperadas em até 10 s (de `Falhas de core`). |
 | Falhas de core | 119 | Janelas em que um nó do Core ficou incomunicável (1 s a cada 30 s) e cuja medição coube na simulação (terminou até 10 s antes do fim ou recuperou antes). |
 | Publicações | 2597 | Publicações criadas: Core (sorteio a cada PS_INTERVAL s) e satélites (uma por sensor encontrado em cada viagem). |
@@ -30,9 +32,9 @@
 | Tx dados | 12672 | Pacotes de dados: pedidos ao PSPeer, entregas aos assinantes e dados do SwCore até os satélites. |
 | Tx controle | 37870 | Pacotes de controle: atualizações e pedidos da RT de satélites do SwCore, confirmações de upload e syncs entre PSPeers. Beacons de enlace (inclusive os que levam a RT do Core) ficam de fora, como no T1. |
 
-## Energia (extra, não exigida pelo enunciado)
+## Energia por nó
 
-Critério de medição (extra; o enunciado do T2 não pede energia):
+Critério de medição (base da métrica "Energia por entrega"; o detalhe por nó é extra):
 
 - **Comunicação:** cada pacote transmitido pelo nó conta 1 e cada pacote recebido
   conta 0,5 (`E_TX`, `E_RX` em `src/config.py`); um broadcast conta uma recepção por

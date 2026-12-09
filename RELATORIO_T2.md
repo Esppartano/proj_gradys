@@ -186,7 +186,8 @@ métricas de recuperação da seção 6 entram na tabela):
 ## 6. Métricas
 
 Definidas em `src/pubsub.py` (`PubSubMetrics`), sobre um gabarito global,
-como no repositório de referência:
+como no repositório de referência. A exceção é a energia por entrega, calculada
+em `src/motor.py` a partir da energia por nó de `src/metrics.py`:
 - **Deve receber:** o assinante *s* deve receber a publicação *p* se o
   **último** filtro de *s* para o tópico de *p* contém a região de *p* e *s*
   não é o autor. Isso vale **inclusive** para publicações anteriores à
@@ -201,9 +202,7 @@ como no repositório de referência:
 | **Fora de ordem** | % das entregas devidas que chegam depois de uma publicação mais nova do mesmo autor, no mesmo tópico, para o mesmo assinante. As filas de tópicos diferentes são independentes. |
 | **Latência ponta a ponta** | Da publicação à entrega (média, p95 e p99), só para entregas **ao vivo**: o filtro vigente quando a publicação foi criada já a aceitava e nenhum filtro seguinte, até a entrega, a recusou. As demais são da fila antiga e contam da última vez que o assinante passou a aceitar a publicação, medidas à parte. Contar a fila antiga desde a publicação mediria a idade do tópico e as idas e vindas do filtro, não a notificação. |
 | **Recuperação após falha** | Do fim da falha até, ao mesmo tempo, todo o Core ter rota aos outros 8 nós, o mesmo PSPeer mais próximo de antes e as linhas de satélite iguais ao estado real. Amostrada na verificação de RT que C1 já faz a cada 0,1 s (nenhum evento a mais; um evento extra muda a ordem dos simultâneos no GrADySim). Acima de 10 s, conta como não recuperada. O estado das assinaturas tem métricas próprias: convergência e assinaturas nunca sincronizadas, sobre a última assinatura de cada (assinante, tópico). |
-
-Energia não é pedida no T2: fica fora das métricas do enunciado e é medida à
-parte, por nó (seção 7.1).
+| **Energia por entrega** | Energia de rádio (protocolo + enlace) de todos os nós do Core e dos satélites, dividida pelas entregas devidas: as que algum filtro do assinante aceitava até a chegada, a mesma base de fora de ordem. Sensores e coleta ficam de fora, porque não fazem parte da malha que roteia. Também é dada só com o protocolo, sem os pacotes de enlace. O critério de energia está na seção 7.1. |
 
 ---
 
@@ -218,6 +217,7 @@ falha" usa `CORE_FAILURE = False`, com a mesma carga.
 | **Fora de ordem** | **0,10%** | **0%** |
 | **Latência média / p95 / p99** | **16,02 / 41,14 / 61,94 s** | **15,83 / 41,14 / 61,94 s** |
 | **Recuperação após falha (média / máx.)** | **0,19 / 0,30 s** (119/119) | — |
+| **Energia por entrega (só protocolo)** | **16,46 (2,99)** | **16,17 (2,91)** |
 | Publicações (Core / satélites) | 2597 (1199 / 1398) | 2597 (1199 / 1398) |
 | Assinaturas | 2666 | 2666 |
 | Entregas esperadas (pelo último filtro) / entregues | 16862 / 16768 | 16862 / 16862 |
@@ -259,10 +259,20 @@ X19 (ímpar) e publica em T1. A publicação espera em S3 até o acoplamento.
 - **Elegibilidade:** pelo último filtro, 8 nós deviam recebê-la, e os 8
   receberam; os outros 4 a receberam por um filtro que depois mudou.
 
-### 7.1 Energia (extra, não exigida pelo enunciado)
+### 7.1 Energia
 
-Medida para uso futuro (gestão de energia do enxame), sem entrar nas métricas
-do enunciado. Está em `results_pubsub.md`, por papel e por nó.
+Base da métrica de energia por entrega (seção 6). O detalhe por nó está em
+`results_pubsub.md`.
+
+**Energia por entrega** (com falha): as entregas devidas são 14621 ao vivo +
+16026 da fila antiga = 30647.
+
+- Total: 504424 / 30647 = 16,46.
+- Só protocolo: 91591 / 30647 = 2,99.
+- Sem falha: 16,17 e 2,91. A falha quase não muda o custo por entrega.
+- Cerca de 82% do numerador é enlace: beacons (que, no SwCore do professor,
+  levam a RT do Core) e handshake de acoplamento. O resto é protocolo, do Pub/Sub
+  e do SwCore. O custo por entrega depende mais do enlace do que do Pub/Sub.
 
 **Critério de medição** (`src/metrics.py`):
 

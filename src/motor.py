@@ -82,6 +82,7 @@ def run(protocol: str, viz: bool) -> Dict[str, float]:
         if protocol == "pubsub":
             summary.update(PS_METRICS.summary(duration))
             summary["energy_nodes"] = METRICS.energy_by_node()
+            summary.update(_energy_per_delivery(summary))
         eventlog.close_log(_ps_table(summary) if protocol == "pubsub"
                           else _table([{"protocol": protocol, **summary}]))
     print(f"\n>>> Log de eventos salvo em: {log_path}\n")
@@ -146,8 +147,25 @@ def write_table_to_file(results: List[Dict[str, float]], filename):
         f.write("# Resultados\n\n" + _table(results) + "\n\n" + _legend() + "\n")
 
 
+def _br(x: float) -> str:
+    return f"{x:g}".replace(".", ",")
+
+
+def _energy_per_delivery(summary: Dict[str, object]) -> Dict[str, float]:
+    """Métrica (e) do enunciado: energia de rádio do Core e dos satélites (a malha que
+    roteia; sensores e coleta ficam de fora) / entregas devidas (as que algum filtro do
+    assinante aceitava até a chegada, mesma base de fora de ordem e vazão)."""
+    mesh = [r for r in summary["energy_nodes"] if r["role"] != "Sensor"]
+    delivered = summary["ps_hits"]
+    if not delivered:
+        return {"ps_e_per_delivery": float("nan"), "ps_e_proto_per_delivery": float("nan")}
+    proto = sum(r["e_protocolo"] for r in mesh)
+    return {"ps_e_per_delivery": (proto + sum(r["e_enlace"] for r in mesh)) / delivered,
+            "ps_e_proto_per_delivery": proto / delivered}
+
+
 # Pub/Sub (uma execução): (métrica, chave no resumo, formato, descrição) — tabela vertical.
-# As 4 métricas do enunciado vêm primeiro; definições em `pubsub.py` (Métricas de pub/sub).
+# As 5 métricas do enunciado vêm primeiro; definições em `pubsub.py` (Métricas de pub/sub).
 PS_ROWS = [
     ("MDR (%)", "ps_mdr", "{:.2f}", "Publicações que chegaram a TODOS os assinantes elegíveis / publicações com ao menos um elegível × 100."),
     ("Fora de ordem (%)", "ps_out_of_order_pct", "{:.2f}", "Entregas que chegaram depois de uma publicação mais nova do mesmo autor, no mesmo tópico, para o mesmo assinante / entregas devidas (as que algum filtro do assinante aceitava) × 100."),
@@ -156,6 +174,8 @@ PS_ROWS = [
     ("Latência p99 (s)", "ps_lat_p99", "{:.2f}", "Percentil 99 da latência ao vivo."),
     ("Recuperação após falha, média (s)", "ps_rec_mean", "{:.2f}", "Entre as falhas recuperadas: do fim da falha até todo o Core ter de novo rota aos outros 8 nós, o PSPeer mais próximo de antes e as linhas de satélite iguais ao estado real (amostras a cada 0,1 s)."),
     ("Recuperação após falha, máx. (s)", "ps_rec_max", "{:.2f}", "Pior caso da linha anterior."),
+    ("Energia por entrega", "ps_e_per_delivery", "{:.2f}", f"Energia de rádio (protocolo + enlace) de todos os nós do Core e satélites / entregas devidas (as que algum filtro do assinante aceitava até a chegada; mesma base de Fora de ordem e Vazão). Unidade relativa: {_br(E_TX)} por pacote transmitido, {_br(E_RX)} por recebido. Sensores e coleta ficam de fora."),
+    ("Energia por entrega, só protocolo", "ps_e_proto_per_delivery", "{:.2f}", "Como a linha anterior, sem os pacotes de enlace (beacons e handshake de acoplamento): só pacotes do Pub/Sub e do SwCore."),
     ("Falhas recuperadas", "ps_recovered", "{}", "Falhas recuperadas em até 10 s (de `Falhas de core`)."),
     ("Falhas de core", "ps_failures", "{}", "Janelas em que um nó do Core ficou incomunicável (1 s a cada 30 s) e cuja medição coube na simulação (terminou até 10 s antes do fim ou recuperou antes)."),
     ("Publicações", "ps_pubs", "{}", "Publicações criadas: Core (sorteio a cada PS_INTERVAL s) e satélites (uma por sensor encontrado em cada viagem)."),
@@ -189,11 +209,7 @@ def print_pubsub(summary: Dict[str, float]) -> None:
     print(_ps_table(summary))
 
 
-def _br(x: float) -> str:
-    return f"{x:g}".replace(".", ",")
-
-
-ENERGY_CRITERIA = f"""Critério de medição (extra; o enunciado do T2 não pede energia):
+ENERGY_CRITERIA = f"""Critério de medição (base da métrica "Energia por entrega"; o detalhe por nó é extra):
 
 - **Comunicação:** cada pacote transmitido pelo nó conta {_br(E_TX)} e cada pacote recebido
   conta {_br(E_RX)} (`E_TX`, `E_RX` em `src/config.py`); um broadcast conta uma recepção por
@@ -230,7 +246,7 @@ def _energy_tables(rows: List[Dict[str, float]]) -> str:
     rule = "|" + "|".join(" :---: " for _ in range(len(ENERGY_COLUMNS) + 1)) + "|"
     keys = ["tx_protocolo", "rx_protocolo"] + [key for _, key, _ in ENERGY_COLUMNS if key]
     roles = ["PSPeer", "Core (não PSPeer)", "Satélite", "Sensor"]
-    lines = ["## Energia (extra, não exigida pelo enunciado)", "", ENERGY_CRITERIA, "",
+    lines = ["## Energia por nó", "", ENERGY_CRITERIA, "",
              "### Por papel (média por nó)", "", header.format("Papel (nós)"), rule]
     for role_name in roles:
         group = [r for r in rows if r["role"] == role_name]

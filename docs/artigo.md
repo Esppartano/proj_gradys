@@ -3,13 +3,27 @@
 > Draft text (English), built from `docs/artigo_esqueleto.md` (draft 6).
 > Citations: [1] Beigi et al. 2022, [2] Alam et al. 2024, [3] Arshid et al.
 > 2025; page numbers are PDF pages.
-> Status: §1–§5 drafted (step 3 of 5).
+> Status: full draft (step 4 of 5); slides next.
 
 ---
 
 ## Abstract
 
-*(step 4)*
+A UAV swarm shares its work by deciding which UAV flies which path, often
+while the mission runs, and always with limited battery capacity. This paper gives a
+short conceptual overview of the area based on three open-access reviews
+published between 2022 and 2025, on energy models, multi-agent reinforcement
+learning, and swarm trajectory design. We organize them into a taxonomy with
+four axes: who decides (centralized or decentralized), when (offline, online
+or hybrid), how (traditional, bio-inspired, AI-based or hybrid methods), and
+with which energy model (linear, physics-based or data-driven). In the reviewed
+surveys, three gaps emerge: trajectory design treats energy qualitatively,
+the energy cost of the messages UAVs exchange to cooperate is not quantified,
+and there is no common metric. We then classify a simulated swarm, a rotating V formation of
+nine UAVs, in the taxonomy, and show that even the simplest energy models
+rank its UAVs differently depending on whether energy grows with distance or
+with time. Battery replacement is discussed as an example of a cooperative
+"who goes where" decision that spans all four axes.
 
 ---
 
@@ -54,9 +68,8 @@ Section 5 classifies the case-study swarm, and Section 6 concludes.
 the factors that affect the energy consumption of drones, grouped into drone
 design, environment, drone dynamics and delivery operations [1, pp. 2–5], and
 the energy models used in the literature, which "consider a variety of
-parameters, aspects and missions": path planning, path following,
-battery-aware models, target tracking, mobile edge computing, multicasting,
-component models and joined models [1, pp. 5–13]. Most of the studies they
+parameters, aspects and missions", from path planning to battery-aware and
+component models [1, pp. 5–13]. Most of the studies they
 cover concern package delivery [1, p. 11]. Among the findings they report, one
 matters directly for planning: "different energy models can produce very
 different routes, with several energy models resulting in energy infeasible
@@ -76,7 +89,7 @@ executed in a decentralized or distributed way [2, p. 5].
 present a systematic (PRISMA) review of 250 works on trajectory design for UAV
 swarms. They frame the problem as a sequence: define the mission, model
 targets as nodes and paths as weighted edges, classify the problem (a single
-UAV is a travelling salesman problem, TSP; several UAVs are a multiple TSP,
+UAV is a traveling salesman problem, TSP; several UAVs are a multiple TSP,
 MTSP), optimize, and test [3, p. 9]. They also compare control architectures,
 method families, decision making and collision avoidance [3, pp. 5–36].
 
@@ -172,20 +185,21 @@ different, and sometimes infeasible, routes [1, p. 12].
 Reading the three reviews against the taxonomy shows three gaps.
 
 **G1 — Energy is treated qualitatively in trajectory design.** Arshid et al.
-compare methods with an energy column rated Low, Moderate or High
-[3, pp. 14, 20, 28], without an energy model. On the energy side, Beigi et al.
+compare methods with an energy column filled with qualitative labels (such
+as Low, Moderate or High) [3, pp. 14, 20, 28], without an energy model. On the energy side, Beigi et al.
 report that most research assumes consumption linear in time or distance
-[1, p. 12], the simplest of the three classes in Section 3.4. Cooperative
-planning and detailed energy modeling are therefore studied mostly apart, in
-the sources we reviewed.
+[1, p. 12], the simplest of the three classes in Section 3.4. In the sources
+we reviewed, cooperative planning and detailed energy modeling are therefore
+studied mostly apart.
 
-**G2 — Communication energy is not part of the planning picture.** A
+**G2 — The energy cost of cooperation messages is not quantified.** A
 cooperating swarm exchanges messages all the time, and Arshid et al. note that
 online decisions need "a robust communication structure" [3, p. 32]. Yet
 Beigi et al. do not list communication among the consumption factors
-[1, pp. 2–5]; it appears only inside some application domains, such as
-UAV-enabled multicasting [1, pp. 9–10]. Alam et al. observe that frequent
-pilot signals for channel estimation cause "a waste of resources and delays in
+[1, pp. 2–5]; it appears only inside some of the models they review, for
+example as one empirical factor of a battery-aware model [1, p. 7] or as
+transmission energy in UAV-enabled multicasting [1, pp. 9–10]. Alam et al.
+note that frequent pilot signals for channel estimation cause "a waste of resources and delays in
 communication" [2, p. 6], without numbers. None of the three quantifies the
 cost of the messages UAVs exchange in order to cooperate.
 
@@ -198,44 +212,46 @@ Section 3.3 hard to compare.
 ## 5. Case study: classifying a rotating V-shaped swarm
 
 To answer Q3, we classify a swarm we simulated in a previous course project
-(GrADySim). Its Core is a formation of nine UAVs in a V shape, 20 m apart,
-that rotates around its centroid once every 60 s; with a 30 m radio range,
+(GrADySim). Its main formation, the Core, has nine UAVs in a V shape, 20 m apart,
+and rotates around its centroid once every 60 s; with a 30 m radio range,
 each UAV only reaches its neighbors in the V. Four satellite UAVs fly along
 fixed radial axes, collect readings from 12 ground sensors and deliver them to
 the Core when they dock at a wing tip. Messages cross the Core by multi-hop
-routing, and UAVs publish and subscribe to topics.
+routing, and UAVs publish and subscribe to topics; three Core UAVs also keep
+a replicated copy of the publish/subscribe state.
 
 **Table 2.** The case-study swarm in the taxonomy of Section 3.
 
 | Axis | Case study | Comment |
 |---|---|---|
 | Who decides | decentralized, local | the apex follows a fixed plan; every other Core UAV follows the beacon of its parent in the V; satellites use beacons only to dock |
-| When | offline paths, online routing | the paths are a fixed rotation plan; only message routing adapts online, from neighbor beacons |
-| How | no path-planning method | a fixed kinematic rule, outside the families of §3.3 (closest: traditional); routing is a separate network layer |
-| Energy model | linear (what is measured) | distance and time in motion per UAV, and packets sent and received per node |
+| When | offline paths, online routing | the paths are fixed (rotation for the Core, radial axes for satellites); only message routing adapts online, from neighbor beacons |
+| How | no path-planning method | a fixed kinematic rule, outside the families of Section 3.3 (closest: traditional); routing is a separate network layer |
+| Energy model | none for flight; linear count for radio | flight: raw distance and time in motion per UAV, no energy model; radio: weighted count of packets sent and received |
 
-**What the energy class changes.** The swarm shows why the class of
-Section 3.4 matters, using only its geometry. Under a linear model in
-*distance*, the wing tips, which fly about 25.9 km in one hour, spend about
-3.2 times more than the UAVs nearest the center (about 8.1 km). Under a linear
-model in *time*, or under the common component-model assumption that power in
-level flight is close to hover power [1, p. 10], all nine Core UAVs, which fly
-the same 60 minutes, spend about the same. The same swarm thus gives two
-opposite rankings, depending only on the model class. A physics-based or
-data-driven model that depends on speed would be needed to decide between
-them. Our simulation does not implement one, so we present this as a
-limitation and not as a result.
+**What the energy model changes.** The swarm shows why the model choice of
+Section 3.4 matters, using only its geometry. Even inside the simplest class,
+the choice of variable changes the picture. Linear in *distance*: the wing
+tips, which fly about 25.9 km in one hour, spend about 3.2 times more than the
+UAVs nearest the center (about 8.1 km). Linear in *time*: all nine Core UAVs
+fly the same 60 minutes and spend about the same. The two variants rank the
+UAVs differently, so they would also suggest different UAVs to relieve first.
+Deciding between them needs a model in which power depends on speed (the
+physics-based or data-driven classes), since the Core UAVs fly at different
+speeds (about 2.3 to 7.2 m/s). Our simulation does not implement such a model,
+so we present this as a limitation and not as a result.
 
-**Communication.** For G2, the simulation counts packets per node: in our
-runs, UAVs that also keep a copy of the publish/subscribe state send and
-receive about 14% more than the other Core UAVs (relative units, not joules).
-This shows *where* communication load concentrates, but not how much energy
-it costs.
+**Communication.** For G2, the simulation counts packets per node, weighting
+each transmission as 1 and each reception as 0.5 (relative units, not
+joules). On average, the three Core UAVs that keep the replicated state carry
+about 14% more load than the other Core UAVs, and in both groups most of the
+load (about 80%) is periodic beacons and other link-layer traffic. This shows *where* the communication load of cooperation
+concentrates, but not how much energy it costs.
 
 **An example of a cooperative "who goes where" decision.** The swarm cannot
 fly longer than its batteries. A natural cooperative decision is therefore
 battery replacement: which UAV leaves the formation, when, and along which
-path to the station, so that the rest of the swarm keeps working. In a V
+path to a charging station, so that the rest of the swarm keeps working. In a V
 where each UAV only reaches its neighbors, any UAV other than a wing tip
 splits the network when it leaves. This decision touches all four axes of the
 taxonomy: it can be centralized or decentralized, planned offline or decided
@@ -243,9 +259,36 @@ online, solved by any of the method families, and it depends on the energy
 model, which says *when* each UAV must leave. We leave it as a direction for
 future work.
 
-## 6. Directions and conclusion
+## 6. Conclusion and directions
 
-*(step 4)*
+This paper organized three reviews into a taxonomy of cooperative,
+energy-aware path planning for UAV swarms, and used it to classify a
+simulated swarm. In short, the three questions can be answered as follows.
+
+- **Q1.** Cooperative path planning can be classified by who decides
+  (centralized or decentralized, local or collective), when (offline, online
+  or hybrid) and how (traditional, bio-inspired, AI-based or hybrid methods,
+  solving what is, for several UAVs, a multiple traveling salesman problem).
+- **Q2.** Energy models can be grouped into linear, physics-based and
+  data-driven classes; according to the energy review, the majority of the
+  research assumes the linear class.
+- **Q3.** Our case-study swarm is decentralized, with fixed (offline) paths and
+  online routing, no path-planning algorithm and no flight energy model. Even
+  so, it shows that the choice of energy model changes which UAVs look most
+  loaded.
+
+From the gaps and the case study, we suggest four directions for future
+work:
+
+1. online, decentralized planning that uses a speed-dependent energy model
+   instead of a linear one;
+2. counting the energy of the messages that cooperation requires, so that
+   communication enters the same budget as flight;
+3. treating battery replacement as part of cooperative planning, deciding
+   which UAV leaves, when and by which path, without breaking the swarm's
+   network;
+4. a common metric, so that methods from different families can be compared
+   on the same scenarios.
 
 ## References
 
