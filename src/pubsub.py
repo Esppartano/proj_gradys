@@ -30,7 +30,7 @@ cliente é o PSPeer de casa daquele par (assinante, tópico).
 Entrega (regra do enunciado: o assinante recebe toda a fila do tópico desde a
 criação, respeitando o filtro; ao retornar e solicitar, só as não lidas)
 - Assinante do Core: o PSPeer de casa manda a fila desde a criação ao receber a
-  assinatura (num lote, em ordem) e, depois, cada publicação que chega à sua fila
+  assinatura (em ordem, um pacote por publicação) e, depois, cada publicação que chega à sua fila
   (do cliente ou por sync). O pedido de assinatura leva o que o assinante já leu
   naquele tópico: ao trocar o filtro, a casa manda só o que falta pelo filtro novo.
   Se a assinatura nova chegar a outro PSPeer, ele vira a casa, e a antiga deixa de
@@ -45,8 +45,8 @@ criação, respeitando o filtro; ao retornar e solicitar, só as não lidas)
   ≤ 1 salto dos seus assinantes do Core.
 - Satélite: ao acoplar, solicita as não lidas ao PSPeer mais próximo do hub,
   enviando as suas assinaturas e o que já leu. O PSPeer responde com as
-  publicações da fila que passam no filtro e ainda não foram lidas; a resposta
-  vai pelo SwCore do professor, que a guarda no Core se o satélite já saiu.
+  publicações da fila que passam no filtro e ainda não foram lidas, uma entrada
+  por publicação, pelo SwCore do professor, que a guarda no Core se o satélite já saiu.
 
 Sincronização (mensagem `pubsub_sync`; enunciado: "multicast de sincronização
 contendo as mudanças aos demais nós do core, sem retransmissão; os PSPeers
@@ -560,9 +560,9 @@ class PubSubCore(PubSubClient):
 
     def _ps_add_pubs(self, pubs: List[dict]) -> List[dict]:
         """Publicações novas na fila (do cliente ou por sync): vão aos assinantes do Core
-        de que sou o PSPeer de casa, num só pacote por (assinante, tópico). Um lote fica num pacote
-        do começo ao fim: o simulador não garante a ordem de dois pacotes enviados no
-        mesmo instante (a fila de eventos do GrADySim compara só o horário)."""
+        de que sou o PSPeer de casa, um pacote por publicação (ver `_ps_push`). O simulador
+        não garante a ordem de dois pacotes enviados no mesmo instante (a fila de eventos
+        do GrADySim compara só o horário): a métrica "fora de ordem" mede esse efeito."""
         new = [pub for pub in pubs if self.ps_state.add_pub(pub)]
         for key in self._home:
             sub = self.ps_state.subs[key]
@@ -581,8 +581,8 @@ class PubSubCore(PubSubClient):
     def _ps_on_sub(self, sub: dict, from_client: bool, read: Optional[List[str]] = None) -> None:
         """Assinatura nova (ou filtro novo para um tópico já assinado). Vinda do
         cliente, sou o PSPeer de casa do assinante: um assinante do Core recebe já a
-        fila desde a criação que passa no filtro e que ele ainda não leu (num lote, em
-        ordem) e, depois, cada publicação que chegar à minha fila. Por sync, só guardo
+        fila desde a criação que passa no filtro e que ele ainda não leu (enviada em
+        ordem, um pacote por publicação) e, depois, cada publicação que chegar à minha fila. Por sync, só guardo
         a cópia; se eu era a casa, deixo de ser (a assinatura nova tem outra casa)."""
         if not self.ps_state.add_sub(sub):
             return
@@ -643,21 +643,27 @@ class PubSubCore(PubSubClient):
             self._ps_to_satellite(sat, unread)
 
     def _ps_push(self, subscriber: int, pubs: List[dict]) -> None:
-        body = {"kind": "deliver", "pubs": pubs}
-        self._ps_route({"msg_type": m.PUBSUB, "dest": subscriber, "hops": 0, "body": body})
+        """Um pacote por (publicação, assinante), como no Pub/Sub do repositório do
+        professor (routing-ricardo, `PubSubCoreMixin._ps_push`)."""
+        for pub in pubs:
+            body = {"kind": "deliver", "pubs": [pub]}
+            self._ps_route({"msg_type": m.PUBSUB, "dest": subscriber, "hops": 0, "body": body})
 
     def _ps_to_satellite(self, sat: int, pubs: List[dict]) -> None:
-        """Entrega pelo SwCore do professor: direta se o satélite está acoplado aqui,
-        senão pela RT; sem rota, fica no `_core_buffer` até ele reconectar."""
-        self._ps_deliver_seq += 1
-        entry = {
-            "id": f"ps{self.node_id}_{self._ps_deliver_seq}", "origin_face": self.region, "dest_face": region(sat),
-            "origin_sat": None, "dest_sat": sat, "created_at": self.provider.current_time(), "hops": 0,
-            "payload": {"name": f"{len(pubs)} não lida(s) para {label(sat)}",
-                        "ps": {"kind": "deliver", "pubs": pubs}},
-        }
-        self._core_buffer[entry["id"]] = entry
-        self._route(entry)
+        """Entrega pelo SwCore do professor, uma entrada por publicação (como em `_ps_push`):
+        direta se o satélite está acoplado aqui, senão pela RT; sem rota, fica no
+        `_core_buffer` até ele reconectar."""
+        for pub in pubs:
+            self._ps_deliver_seq += 1
+            entry = {
+                "id": f"ps{self.node_id}_{self._ps_deliver_seq}", "origin_face": self.region,
+                "dest_face": region(sat), "origin_sat": None, "dest_sat": sat,
+                "created_at": self.provider.current_time(), "hops": 0,
+                "payload": {"name": f"{pub['id']} para {label(sat)}",
+                            "ps": {"kind": "deliver", "pubs": [pub]}},
+            }
+            self._core_buffer[entry["id"]] = entry
+            self._route(entry)
 
     def handle_timer(self, timer: str) -> None:
         if timer == RT_CHECK_TIMER and config.CORE_FAILURE and self.node_id == scenario.CORE[0]:
@@ -696,7 +702,8 @@ class PubSubSatellite(PubSubClient):
         if not self._docked():
             return
         outbox, self._ps_outbox = self._ps_outbox, []
-        # As publicações da viagem vão num só pacote, em ordem de criação (ver `_ps_add_pubs`)
+        # As publicações da viagem vão num só pacote até o PSPeer, em ordem de criação
+        # (o lote vale só na ida e no sync; a entrega é um pacote por publicação, `_ps_push`)
         pubs = [pub for body in outbox if body["kind"] == "pub" for pub in body["pubs"]]
         outbox = ([{"kind": "pub", "pubs": pubs}] if pubs else []) + [b for b in outbox if b["kind"] != "pub"]
         for body in outbox:

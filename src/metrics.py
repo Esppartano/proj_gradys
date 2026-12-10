@@ -18,8 +18,13 @@ Definições
   respostas de rota do GeoCast). A camada de enlace/formação (beacons e
   handshake) é igual para todos e fica de fora.
 - Rx: recepções de pacotes de roteamento (um broadcast conta uma vez por ouvinte).
-- Energia: E_TX·(tx dados + tx controle) + E_RX·rx. A energia de movimento é
-  igual em todos os protocolos (mesma mobilidade) e não entra na comparação.
+- Energia (agregada, comparação do T1, `summary()["energy"]`):
+  E_TX·(tx dados + tx controle) + E_RX·rx. A energia de movimento é igual em
+  todos os protocolos (mesma mobilidade) e não entra na comparação.
+
+Energia por nó (T2): critério próprio, no bloco "Energia por nó" abaixo. Conta
+Tx e Rx de todo pacote (inclusive enlace), separados em classes; é a base da
+métrica "Energia por entrega" (`motor._energy_per_delivery`).
 """
 import json
 from bisect import bisect_left
