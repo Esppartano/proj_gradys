@@ -33,15 +33,39 @@ Requisitos atendidos:
 
 ## 2. Cenário
 
-O Core é o do T1 ([RELATORIO.md](RELATORIO.md)): 9 nós em V a 20 m, uma volta
-por minuto em torno do próprio centro, rádio de 30 m. O T2 muda os satélites e
-acrescenta sensores. Essas mudanças valem **só na opção 6** do menu; os
-protocolos do T1 (opções 1–5) rodam no cenário do T1, sem satélites afastados
-nem sensores. A falha de core, ligada por padrão nesta branch, vale para todos.
+O Core é o do T1 ([RELATORIO.md](RELATORIO.md)): 9 nós em V, uma volta por
+minuto em torno do próprio centro, rádio de 30 m. O T2 muda o espaçamento e os
+satélites e acrescenta sensores. Essas mudanças valem **só na opção 6** do menu;
+os protocolos do T1 (opções 1–5) rodam no cenário do T1 (20 m, sem satélites
+afastados nem sensores). A falha de core, ligada por padrão nesta branch, vale
+para todos.
+
+**Espaçamento de 29 m** (`L_T2` em `src/config.py`; o T1 segue com 20 m). O
+enunciado pede 30 m, igual ao alcance do rádio. Fica 1 m abaixo porque:
+
+- **Oscilação:** durante o giro, cada aresta oscila cerca de ±0,75 m em torno
+  do espaçamento. O GrADySim só entrega se a distância for ≤ 30 m
+  (`gradysim/simulator/handler/communication.py:95`).
+- **Formação:** cada nó segue o pai pelos beacons. Depois de `LINK_TIMEOUT`
+  (1 s) sem ouvi-lo, para (`SwarmNode._core_target`), e a distância só cresce.
+- **Medido** (20 min, com falha, mesma carga):
+
+| Espaçamento | Arestas (mín.–máx.) | Amostras > 30 m | MDR |
+|---|---|---|---|
+| 30 m | 2,9–94,6 m (a formação desmonta) | 60,9% | 18,59% |
+| 29,5 m | 28,81–30,33 m | 0,1% | 97,69% |
+| **29 m** | **28,32–29,82 m** | **0%** | **98,42%** |
+| 20 m | 19,53–20,57 m | 0% | 98,42% |
+
+- **Em 60 min, com 29 m:** arestas entre 28,32 e 29,82 m, nunca acima de 30 m.
+  Nós de asas opostas ficam a ≥ 47,3 m e não se ouvem.
+- **Repositório do professor:** a estrela de `routing-ricardo` usa uma margem
+  parecida, de 0,75 m (`CORE_RADIUS = 29.25`, com
+  `assert CORE_RADIUS < COMM_RANGE`, em `utils/common/config.py`).
 
 | Elemento | T2 |
 |---|---|
-| **Satélites** | Começam afastados (113,6 m do centro), no eixo de cada lado: S1 leste e S3 oeste se movem na horizontal, S2 norte e S4 sul na vertical. Aproximam-se em linha reta, esperam no limite da área varrida pelo Core (ponto de acoplamento, 73,6 m do centro, 5 m além do raio varrido de 68,6 m), acoplam na ponta do V que passa, trocam mensagens por 2 s e se afastam de novo. |
+| **Satélites** | Começam afastados (144,5 m do centro), no eixo de cada lado: S1 leste e S3 oeste se movem na horizontal, S2 norte e S4 sul na vertical. Aproximam-se em linha reta, esperam no limite da área varrida pelo Core (ponto de acoplamento, 104,5 m do centro, 5 m além do raio varrido de 99,5 m; as pontas do V andam a 10,4 m/s), acoplam na ponta do V que passa, trocam mensagens por 2 s e se afastam de novo. |
 | **Sensores** (`src/sensor.py`) | 12 nós fixos, 3 por eixo, entre o ponto de acoplamento e o de afastamento (+8, +22 e +36 m, com desvio lateral de 6 m). IDs 13 a 24, consecutivos em cada eixo, então há sensor par e ímpar em todos os eixos. Cada sensor gera uma leitura a cada 5 s e a entrega ao satélite que passa. |
 | **Falha de core** | Em t = 30, 60, 90… s, um nó do Core sorteado (semente fixa) não transmite nem recebe nada durante 1 s. Nenhum nó sabe da falha de outro: os vizinhos só deixam de ouvi-lo. O próprio nó só sabe que o seu rádio voltou (seção 3). |
 | **Duração** | 60 min simulados. As duas últimas voltas só entregam o que está pendente, porque a publicação de um satélite espera nele até o acoplamento. |
@@ -140,7 +164,7 @@ a fila antiga ser reenviada.
     no mesmo instante: a fila de eventos compara só o horário (`Event.__lt__`
     em `gradysim/simulator/event.py`), e o `heapq` não é estável. Publicações
     da mesma viagem ou da fila antiga, enviadas juntas, podem chegar invertidas
-    (cerca de 19–20% fora de ordem, seção 8).
+    (cerca de 21–22% fora de ordem, seção 8).
 
 ### 4.5 Sincronização
 
@@ -219,20 +243,20 @@ falha" usa `CORE_FAILURE = False`, com a mesma carga.
 | Métrica | Com falha | Sem falha |
 |---|---|---|
 | **MDR** | **98,61%** | **100%** |
-| **Fora de ordem** | **18,91%** | **20,15%** |
-| **Latência média / p95 / p99** | **16,02 / 41,14 / 61,94 s** | **15,83 / 41,14 / 61,94 s** |
+| **Fora de ordem** | **20,90%** | **22,25%** |
+| **Latência média / p95 / p99** | **16,17 / 41,53 / 61,94 s** | **15,97 / 41,52 / 61,94 s** |
 | **Recuperação após falha (média / máx.)** | **0,19 / 0,30 s** (119/119) | — |
-| **Energia por entrega (só protocolo)** | **17,62 (4,15)** | **17,32 (4,07)** |
+| **Energia por entrega (só protocolo)** | **17,03 (4,09)** | **16,75 (4,01)** |
 | Publicações (Core / satélites) | 2597 (1199 / 1398) | 2597 (1199 / 1398) |
 | Assinaturas | 2666 | 2666 |
 | Entregas esperadas (pelo último filtro) / entregues | 16862 / 16768 | 16862 / 16862 |
 | Taxa por par | 99,44% | 100% |
 | Indevidas / duplicadas | 0 / 7 | 0 / 0 |
-| Entregas ao vivo / da fila antiga | 14621 / 16026 | 14763 / 16095 |
-| Latência da fila antiga | 6,08 s | 5,77 s |
+| Entregas ao vivo / da fila antiga | 14608 / 16039 | 14749 / 16109 |
+| Latência da fila antiga | 6,05 s | 5,74 s |
 | Saltos médios | 5,45 | 5,45 |
-| Convergência de assinatura | 5,84 s (0 não sincronizadas) | 5,84 s |
-| Tx dados / Tx controle (dos quais sync) | 36364 / 37870 (28427) | 36474 / 36539 (28875) |
+| Convergência de assinatura | 5,97 s (0 não sincronizadas) | 5,97 s |
+| Tx dados / Tx controle (dos quais sync) | 36316 / 37758 (28315) | 36426 / 36427 (28763) |
 
 As entregas ao vivo e da fila antiga somam mais que as esperadas porque contam
 também o que foi entregue por um filtro que depois mudou.
@@ -242,25 +266,25 @@ também o que foi entregue por um filtro que depois mudou.
 | Assinante ← autor | Entregas | Média | p95 | Saltos |
 |---|---|---|---|---|
 | Core ← Core | 5489 | 0,07 s | 0,08 s | 4,31 |
-| Core ← satélite | 5270 | 26,10 s | 32,18 s | 5,67 |
-| Satélite ← Core | 2354 | 14,57 s | 32,94 s | 5,67 |
-| Satélite ← satélite | 1508 | 41,11 s | 62,13 s | 7,34 |
+| Core ← satélite | 5287 | 26,36 s | 32,38 s | 5,66 |
+| Satélite ← Core | 2342 | 14,87 s | 33,15 s | 5,66 |
+| Satélite ← satélite | 1490 | 41,30 s | 62,33 s | 7,34 |
 
 **Falhas durante acoplamentos** (`FAILURE_OFFSET = 3,5`, 20 min; medido com a
-versão de filtro fixo, mas a recuperação mede só as rotas): 0,67 s em média,
+versão de filtro fixo e espaçamento de 20 m, mas a recuperação mede só as rotas): 0,67 s em média,
 máximo 2,9 s, 39/39.
 
-**Exemplo** (`p11_47`, com falha): em 300,1 s, S3 (oeste) passa pelo sensor
-X19 (ímpar) e publica em T1. A publicação espera em S3 até o acoplamento.
+**Exemplo** (`p11_47`, com falha): em 300,1 s, S3 (oeste) passa por um sensor
+ímpar e publica em T1. A publicação espera em S3 até o acoplamento.
 
-- **Ao vivo:** C3, C5, C6 e C7 a recebem entre 332,05 e 332,11 s (cerca de 32 s,
-  quase tudo espera no satélite). S4 a recebe em 347,1 s, no acoplamento dele.
+- **Ao vivo:** C3, C5, C6 e C7 a recebem entre 332,45 e 332,51 s (cerca de 32 s,
+  quase tudo espera no satélite). S4 a recebe em 347,5 s, no acoplamento dele.
 - **Fila antiga, depois de S3 acoplar:** C1, C9, C2 e C4 passam a aceitar a
   região W ao trocar o filtro e a recebem até 0,1 s depois. S2 troca o filtro
-  acoplado e a recebe 0,04 s depois.
+  acoplado e a recebe 0,14 s depois.
 - **Fila antiga, antes de S3 acoplar:** C8 (322,98 s) e S1 (323,31 s) trocaram o
   filtro antes de a publicação chegar ao Core. C8 a recebe junto com os outros
-  (332,10 s). S1 a recebe no acoplamento seguinte ao de S3 (362,06 s).
+  (332,50 s). S1 a recebe no acoplamento seguinte ao de S3 (362,46 s).
 - **Elegibilidade:** pelo último filtro, 8 nós deviam recebê-la, e os 8
   receberam; os outros 4 a receberam por um filtro que depois mudou.
 
@@ -269,15 +293,15 @@ X19 (ímpar) e publica em T1. A publicação espera em S3 até o acoplamento.
 Base da métrica de energia por entrega (seção 6). O detalhe por nó está em
 `results_pubsub.md`.
 
-**Energia por entrega** (com falha): as entregas devidas são 14621 ao vivo +
-16026 da fila antiga = 30647.
+**Energia por entrega** (com falha): as entregas devidas são 14608 ao vivo +
+16039 da fila antiga = 30647.
 
-- Total: 539960 / 30647 = 17,62.
-- Só protocolo: 127129 / 30647 = 4,15.
-- Sem falha: 17,32 e 4,07. A falha quase não muda o custo por entrega.
-- **Entrega em lote × um pacote por publicação:** com a entrega em lote (versão
-  anterior, mesma carga), eram 16,46 e 2,99. Um pacote por publicação custa
-  cerca de 39% a mais só no protocolo (4,15 contra 2,99) e 7% no total. A
+- Total: 521961 / 30647 = 17,03.
+- Só protocolo: 125284 / 30647 = 4,09.
+- Sem falha: 16,75 e 4,01. A falha quase não muda o custo por entrega.
+- **Entrega em lote × um pacote por publicação** (medido com espaçamento de
+  20 m, mesma carga): em lote, 16,46 e 2,99; um pacote por publicação, 17,62 e
+  4,15. Cerca de 39% a mais só no protocolo e 7% no total. A
   energia conta pacotes, não bytes: um lote custa o mesmo que uma publicação só.
 - Cerca de 76% do numerador é enlace: beacons (que, no SwCore do professor,
   levam a RT do Core) e handshake de acoplamento. O resto é protocolo, do Pub/Sub
@@ -297,21 +321,21 @@ Base da métrica de energia por entrega (seção 6). O detalhe por nó está em
 
 | Papel (nós) | E protocolo | E enlace | E coleta | E total | Tx / Rx protocolo | Distância | Em movimento |
 |---|---|---|---|---|---|---|---|
-| PSPeer (3) | 16846 | 38304 | 0 | 55150 | 13042 / 7609 | 15,8 km | 3596 s |
-| Core, não PSPeer (6) | 11594 | 34999 | 0 | 46593 | 5679 / 11831 | 15,5 km | 3595 s |
-| Satélite (4) | 1756 | 21982 | 900 | 24638 | 259 / 2994 | 9,6 km | 1914 s |
-| Sensor (12) | 1 | 7872 | 600 | 8473 | 0 / 1 | 0 | 0 |
+| PSPeer (3) | 16816 | 36416 | 0 | 53231 | 13026 / 7579 | 22,8 km | 3596 s |
+| Core, não PSPeer (6) | 11564 | 34615 | 0 | 46179 | 5664 / 11800 | 22,4 km | 3595 s |
+| Satélite (4) | 1363 | 19935 | 900 | 22198 | 253 / 2220 | 9,6 km | 1913 s |
+| Sensor (12) | 0 | 7631 | 600 | 8231 | 0 / 0 | 0 | 0 |
 
-- **O enlace domina a comunicação:** 68–76% da energia de rádio de cada nó do Core
+- **O enlace domina a comunicação:** 67–76% da energia de rádio de cada nó do Core
   é de enlace, quase toda dos beacons a cada 0,2 s, que levam a RT do Core (o
   resto são beacons disparados por mudança de rota, beacons de satélites ouvidos
   pelas pontas e o handshake de acoplamento).
 - **Ser PSPeer custa:**
-  - **Energia de protocolo:** cerca de 45% a mais que nos demais nós do Core (16846 contra 11594).
-  - **Energia total:** cerca de 18% a mais (55150 contra 46593).
-  - **Distribuição do custo:** o PSPeer transmite mais (respostas, entregas e syncs: 13042 transmissões contra 5679), enquanto os demais nós do Core recebem mais: os internos (C2, C3, C6, C7) ouvem os dois lados do sync, e a ponta C5 tem o maior Rx de protocolo da rede (12767). As pontas C9 e C5 são os nós do Core que menos gastam no total.
+  - **Energia de protocolo:** cerca de 45% a mais que nos demais nós do Core (16816 contra 11564).
+  - **Energia total:** cerca de 15% a mais (53231 contra 46179).
+  - **Distribuição do custo:** o PSPeer transmite mais (respostas, entregas e syncs: 13026 transmissões contra 5664), enquanto os demais nós do Core recebem mais: os internos (C2, C3, C6, C7) ouvem os dois lados do sync, e a ponta C5 tem o maior Rx de protocolo da rede (12667). As pontas C9 e C5 são os nós do Core que menos gastam no total.
 - **Voo:**
-  - **Core:** está sempre em movimento, girando. A distância cresce com o raio de rotação: C2 e C6 andam 8,1 km; as pontas C5 e C9, 25,9 km.
+  - **Core:** está sempre em movimento, girando. A distância cresce com o raio de rotação: C2 e C6 andam 11,8 km; as pontas C5 e C9, 37,5 km.
   - **Satélites:** passam 53% do tempo em movimento (o resto, esperando ou acoplados) e percorrem cerca de 9,6 km.
 
 ---
@@ -333,17 +357,17 @@ Base da métrica de energia por entrega (seção 6). O detalhe por nó está em
   - **p99 (62 s):** são esses casos.
   - **Conclusão:** com rádio de 30 m e satélites que só falam acoplados, nenhum desenho entrega antes do acoplamento.
 - **Fora de ordem:**
-  - **Sem falha, 20,15%; com falha, 18,91%:** a causa é a entrega em 1 pacote por publicação (seção 4.4), não a falha. O PSPeer envia no mesmo instante as publicações de uma viagem de satélite ou da fila antiga, e o GrADySim não garante a ordem de pacotes simultâneos.
-  - **Com a entrega em lote** (versão anterior, mesma carga): 0% sem falha e 0,10% com falha. O lote fica num pacote do começo ao fim, então a ordem de criação se mantém. Os 0,10% vinham de uma publicação cujo sync se perdeu e que chegou depois por outro caminho: outro PSPeer, uma solicitação de satélite ou a fila antiga de um assinante do Core que trocou de casa. É o efeito de "roteamento alterado durante a propagação" que o enunciado descreve.
+  - **Sem falha, 22,25%; com falha, 20,90%:** a causa é a entrega em 1 pacote por publicação (seção 4.4), não a falha. O PSPeer envia no mesmo instante as publicações de uma viagem de satélite ou da fila antiga, e o GrADySim não garante a ordem de pacotes simultâneos.
+  - **Com a entrega em lote** (versão anterior, mesma carga, espaçamento de 20 m): 0% sem falha e 0,10% com falha. O lote fica num pacote do começo ao fim, então a ordem de criação se mantém. Os 0,10% vinham de uma publicação cujo sync se perdeu e que chegou depois por outro caminho: outro PSPeer, uma solicitação de satélite ou a fila antiga de um assinante do Core que trocou de casa. É o efeito de "roteamento alterado durante a propagação" que o enunciado descreve.
   - **Escolha:** seguimos o repositório do professor (1 pacote por publicação) e registramos o custo em ordem e energia (seção 7.1).
 - **Recuperação de 0,19 s:**
   - **O que domina:** o tempo de os vizinhos voltarem a se ouvir e trocarem caminhos nos beacons.
   - **Falha durante acoplamento (até 2,9 s):** o hub que volta ainda ouve, por alguns segundos, o satélite que saiu durante a falha. A linha "direct" só cai quando ele sai do alcance. A entrega não se perde, porque o satélite ainda está ao alcance e aceita.
 - **Custo:**
-  - **Controle:** o sync domina, com 28427 dos 37870 pacotes (75%). Cada mudança percorre o Core inteiro, em cerca de 7 transmissões. É o preço de manter 3 cópias completas sem retransmissão; com assinaturas novas a cada sorteio, há muito mais mudanças a sincronizar.
+  - **Controle:** o sync domina, com 28315 dos 37758 pacotes (75%). Cada mudança percorre o Core inteiro, em cerca de 7 transmissões. É o preço de manter 3 cópias completas sem retransmissão; com assinaturas novas a cada sorteio, há muito mais mudanças a sincronizar.
   - **Lista de lidas:** o pedido de assinatura do Core e a solicitação do satélite levam os ids já lidos. Ela cresce com a missão (até cerca de 2200 ids, ou 23 KB, num pedido de satélite em 60 min). No simulador não há limite de tamanho de pacote; num rádio real, seria preciso compactá-la (por exemplo, a maior sequência lida de cada autor).
-  - **Dados:** o PSPeer de casa fica a ≤ 1 salto dos assinantes do Core. Com a entrega em 1 pacote por publicação, os pacotes de dados (36364) quase empatam com os de controle (37870); em lote eram 12672.
-- **Troca de filtro:** com filtro fixo, as assinaturas paravam aos 34 min (26 no total), o que contrariava o enunciado ("de tempos em tempos devem surgir novas assinaturas"). Com a troca, o MDR foi de 97,67% para 98,61%. As duas execuções não têm a mesma carga (os sorteios mudam: 22241 contra 16862 pares esperados), então a diferença não mede só o efeito da troca.
+  - **Dados:** o PSPeer de casa fica a ≤ 1 salto dos assinantes do Core. Com a entrega em 1 pacote por publicação, os pacotes de dados (36316) quase empatam com os de controle (37758); em lote (medido com 20 m) eram 12672.
+- **Troca de filtro:** com filtro fixo, as assinaturas paravam aos 34 min (26 no total), o que contrariava o enunciado ("de tempos em tempos devem surgir novas assinaturas"). Com a troca, o MDR foi de 97,67% para 98,61% (as duas medidas com espaçamento de 20 m). As duas execuções não têm a mesma carga (os sorteios mudam: 22241 contra 16862 pares esperados), então a diferença não mede só o efeito da troca.
 - **PSPeer de casa × dono da publicação** (medido antes dos sensores e da troca de filtro, mesma carga do Core):
   - **Desenho alternativo:** o PSPeer que recebe a publicação a empurra.
   - **Prós do alternativo:** sobrevive melhor a uma falha no momento da publicação (MDR 99,43% contra 98,65%).

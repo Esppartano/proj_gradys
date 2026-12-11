@@ -2,7 +2,7 @@
 Parâmetros do cenário Swarm Core e dos protocolos (todos os ajustáveis num só lugar).
 
 Geometria (ver `scenario.py`), segundo as convenções da disciplina:
-- Core em V com 9 nós a L = 20 m entre vizinhos, girando em torno do próprio
+- Core em V com 9 nós a L = 20 m entre vizinhos (L_T2 = 29 m no T2), girando em torno do próprio
   centro (o centroide do V, em CENTER) com velocidade angular constante: uma
   volta a cada 60 unidades de simulação (60 s). As duas pontas são as extremidades da formação.
 - Alcance de rádio de 30 m, igual para o Core e para os satélites. A abertura
@@ -32,7 +32,10 @@ TRAFFIC_END = SIMULATION_DURATION - ROTATION_PERIOD  # o motor recalcula para ca
 MOBILITY_UPDATE = 0.05        # s entre atualizações de posição (telemetria)
 
 # ── Rádio ──────────────────────────────────────────────────────────────────
-L = 20.0                      # m entre vizinhos diretos na formação
+L = 20.0                      # m entre vizinhos diretos na formação (T1)
+L_T2 = 29.0                   # m no T2: "30 m" do enunciado, 1 m abaixo do alcance. As arestas
+                              #   oscilam ±0,75 m no giro, e um filho que passa LINK_TIMEOUT sem ouvir o pai para
+                              #   (`SwarmNode._core_target`): com 30 m a formação desmonta (MDR 18,6%).
 COMM_RANGE = 30.0             # m, para o Core e para os satélites
 COMM_DELAY = 0.01             # s por transmissão
 
@@ -40,9 +43,9 @@ COMM_DELAY = 0.01             # s por transmissão
 CENTER = (0.0, 0.0)
 CORE_ALT = 10.0
 SATELLITE_ALT = 12.0
-V_HALF_ANGLE = radians(55)    # abertura de cada asa: nós de asas opostas a ≥ 2·L·sen(55°) ≈ 32,8 m > 30 m
+V_HALF_ANGLE = radians(55)    # abertura de cada asa: nós de asas opostas a ≥ 2·L·sen(55°) ≈ 32,8 m (T2: 47,5 m) > 30 m
 ROTATION_OMEGA = 2 * pi / ROTATION_PERIOD
-CORE_SPEED = 15.0             # m/s máx. (as pontas andam a ≈ 7,2 m/s)
+CORE_SPEED = 15.0             # m/s máx. (as pontas andam a ≈ 7,2 m/s; no T2, 10,4 m/s)
 
 # ── Camada de enlace / formação (igual para todos os protocolos) ──────────
 LINK_BEACON = {"core": 0.2, "satellite": 0.2}  # s entre beacons de enlace

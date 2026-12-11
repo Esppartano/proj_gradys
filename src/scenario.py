@@ -84,12 +84,27 @@ SAT_BY_REGION: Dict[str, int] = {region(s): s for s in SATELLITES}  # eixo → s
 #   duas pontas (C5 e C9), simétricas em relação ao eixo, ficam à mesma
 #   distância do centro — são as extremidades que varrem o perímetro.
 
-_DU, _DV = L * sin(V_HALF_ANGLE), L * cos(V_HALF_ANGLE)
-_CENTROID_V = _DV * 2 * (1 + 2 + 3 + 4) / 9  # recuo médio dos 9 nós
-V_SLOTS: Dict[int, Tuple[float, float]] = {APEX: (0.0, -_CENTROID_V)}
-for _k in range(1, 5):
-    V_SLOTS[_k] = (_k * _DU, _k * _DV - _CENTROID_V)        # asa direita: C2..C5
-    V_SLOTS[4 + _k] = (-_k * _DU, _k * _DV - _CENTROID_V)   # asa esquerda: C6..C9
+V_SLOTS: Dict[int, Tuple[float, float]] = {}
+PERIMETER_RADIUS = 0.0  # raio do nó mais afastado do centro (perímetro varrido pela rotação)
+DOCK_RADIUS = 0.0
+
+
+def set_spacing(spacing: float) -> None:
+    """Monta o V com `spacing` m entre vizinhos (L no T1, L_T2 no T2; o motor chama a
+    cada execução). Atualiza os slots e os raios de perímetro e de acoplamento."""
+    global PERIMETER_RADIUS, DOCK_RADIUS
+    du, dv = spacing * sin(V_HALF_ANGLE), spacing * cos(V_HALF_ANGLE)
+    centroid_v = dv * 2 * (1 + 2 + 3 + 4) / 9  # recuo médio dos 9 nós
+    V_SLOTS.clear()
+    V_SLOTS[APEX] = (0.0, -centroid_v)
+    for k in range(1, 5):
+        V_SLOTS[k] = (k * du, k * dv - centroid_v)        # asa direita: C2..C5
+        V_SLOTS[4 + k] = (-k * du, k * dv - centroid_v)   # asa esquerda: C6..C9
+    PERIMETER_RADIUS = max(hypot(*uv) for uv in V_SLOTS.values())
+    DOCK_RADIUS = PERIMETER_RADIUS + DOCK_MARGIN
+
+
+set_spacing(L)
 
 
 def to_world(u: float, v: float, angle: float) -> Tuple[float, float]:
@@ -119,10 +134,6 @@ def slot_offset(child: int, parent: int, angle: float) -> Tuple[float, float]:
     (uc, vc), (up, vp) = V_SLOTS[child], V_SLOTS[parent]
     return to_world(uc - up, vc - vp, angle)
 
-
-# Perímetro externo varrido pela rotação: o raio do nó mais afastado do centro
-PERIMETER_RADIUS = max(hypot(*uv) for uv in V_SLOTS.values())
-DOCK_RADIUS = PERIMETER_RADIUS + DOCK_MARGIN
 
 
 # ── Falha de core ──────────────────────────────────────────────────────────

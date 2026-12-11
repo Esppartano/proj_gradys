@@ -22,7 +22,8 @@ from src.config import E_RX, E_TX
 from src.pubsub import PS_METRICS
 from src.nodes import make_node
 from src.pacing import PacingHandler
-from src.scenario import ALL_NODES, DOCK_RADIUS, SENSORS, initial_position, label, role
+from src import scenario
+from src.scenario import ALL_NODES, SENSORS, initial_position, label, role
 from src.sensor import make_sensor
 
 
@@ -32,6 +33,7 @@ def run(protocol: str, viz: bool) -> Dict[str, float]:
     PS_METRICS.reset()
     duration = VIZ_DURATION if viz else SIMULATION_DURATION
     config.T2_SCENARIO = protocol == "pubsub"  # satélites afastados no início + sensores
+    scenario.set_spacing(config.L_T2 if config.T2_SCENARIO else config.L)
     # Últimas voltas só entregam: 1 no T1; 2 no T2, porque a publicação de um satélite espera
     # nele até o acoplamento (até ~36 s) e os outros satélites ainda precisam acoplar para pedi-la
     drain_turns = 2 if config.T2_SCENARIO else 1
@@ -62,7 +64,7 @@ def run(protocol: str, viz: bool) -> Dict[str, float]:
     builder.add_handler(CommunicationHandler(CommunicationMedium(transmission_range=COMM_RANGE, delay=COMM_DELAY)))
     if viz:
         builder.add_handler(PacingHandler(VIZ_SPEEDUP))
-        extent = DOCK_RADIUS + AWAY_DISTANCE + 10.0
+        extent = scenario.DOCK_RADIUS + AWAY_DISTANCE + 10.0
         builder.add_handler(VisualizationHandler(VisualizationConfiguration(
             x_range=(-extent, extent),
             y_range=(-extent, extent),
@@ -77,6 +79,7 @@ def run(protocol: str, viz: bool) -> Dict[str, float]:
         builder.build().start_simulation()
     finally:
         config.T2_SCENARIO = False
+        scenario.set_spacing(config.L)  # não deixa a geometria do T2 para quem vier depois
         summary = METRICS.summary()
         summary.update(METRICS.recovery(duration))
         if protocol == "pubsub":

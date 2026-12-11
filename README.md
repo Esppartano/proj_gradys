@@ -18,7 +18,7 @@ Protocolos do T1:
 | **DTN** | Store-carry-forward, com troca completa de mensagens a cada encontro |
 | **SwCore** | Rota pela árvore geradora do Swarm Core, com tabela de alcance por destino (cada satélite) |
 
-Cenário: 9 drones em formação em V (o Core), a 20 m uns dos outros, girando em
+Cenário: 9 drones em formação em V (o Core), a 20 m uns dos outros (29 m no Pub/Sub do T2), girando em
 torno do próprio centro (uma volta por minuto), e 4 satélites nos eixos leste,
 norte, oeste e sul, que esperam no ponto de acoplamento, acoplam quando uma das
 pontas do V passa, trocam mensagens, se afastam pelo próprio eixo e retornam.
