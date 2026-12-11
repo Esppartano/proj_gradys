@@ -1,6 +1,6 @@
 """
-SwCore fornecido pelo professor da disciplina (INF2541), reutilizado sem
-alterar a lógica, como pede o enunciado do T2. Origem: repositório
+SwCore reutilizado do repositório routing-ricardo (INF2541), sem alterar a
+lógica, como pede o enunciado do T2. Origem: repositório
 github.com/INF2541-Intro-Mobile-Ubiquous-Computing/routing-ricardo, arquivo
 src/swcore_mixin.py, commit 98392c1 (Ricardo Leta).
 
@@ -8,7 +8,7 @@ Mudanças em relação ao original (só integração): os imports de configuraç
 de mensagens de acoplamento e de métricas apontam para os módulos deste
 projeto. O que o código espera do nó (vizinhos com a tabela no beacon, fila
 do Core, entrega ao satélite, eventos de acoplamento) é fornecido por
-`src/routing/professor_adapter.py`.
+`src/routing/routing_adapter.py`.
 
 Texto original:
 

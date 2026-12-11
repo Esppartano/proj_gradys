@@ -1,7 +1,7 @@
 """
-Integração do SwCore do professor (`swcore_professor.py`) com o nó deste projeto.
+Integração do SwCore do routing-ricardo (`swcore.py`) com o nó deste projeto.
 
-O SwCore do professor é um mixin para os nós do Core e espera do nó:
+O SwCore do routing-ricardo é um mixin para os nós do Core e espera do nó:
 - `fresh_neighbors()`: vizinhos do Core ouvidos há até NEIGHBOR_TIMEOUT s,
   cada um com os caminhos (`rt`) que anunciou no beacon;
 - `_send_beacon()` e o gancho `beacon_extra()`: os caminhos vão no beacon de
@@ -13,7 +13,7 @@ O SwCore do professor é um mixin para os nós do Core e espera do nó:
   satélite;
 - `on_comm_restored()`: chamado pelo nó um ciclo de beacons após o fim da falha.
 
-Do lado do satélite (sem o mixin do professor), segue o comportamento do
+Do lado do satélite (sem o mixin do SwCore), segue o comportamento do
 SwCore original: o satélite entrega cada mensagem ao hub e a mantém até a
 confirmação (`dock_msg_ack`); sem confirmação, reenvia no próximo acoplamento.
 
@@ -27,7 +27,7 @@ from gradysim.protocol.messages.communication import SendMessageCommand
 from src.config import NEIGHBOR_TIMEOUT
 from src.metrics import METRICS
 from src.routing import messages as m
-from src.routing import swcore_professor as sw
+from src.routing import swcore as sw
 from src.routing.base import RoutingMixin
 from src.routing.dock_protocol import MSG_DOCK_DATA, MSG_DOCK_DELIVER, MSG_DOCK_MSG_ACK
 from src import scenario
@@ -39,7 +39,7 @@ CONTROL_TYPES = {sw.SWCoreMixin.rt_msg_type, sw.MSG_RT_REQUEST, MSG_DOCK_MSG_ACK
 
 class RadioGate:
     """Primeiro na MRO: durante a falha o nó não recebe nada (nem o código do
-    professor); fora dela, conta a recepção de pacotes de roteamento."""
+    SwCore); fora dela, conta a recepção de pacotes de roteamento."""
 
     def handle_packet(self, message: str) -> None:
         if self.radio_down:
@@ -53,8 +53,8 @@ class RadioGate:
         super().handle_packet(message)
 
 
-class ProfessorAdapterBase(RoutingMixin):
-    """Comum a Core e satélites: contagem de transmissões do SwCore do professor."""
+class RoutingAdapterBase(RoutingMixin):
+    """Comum a Core e satélites: contagem de transmissões do SwCore do routing-ricardo."""
 
     def _on_transmit(self, command) -> None:
         try:
@@ -71,15 +71,15 @@ class ProfessorAdapterBase(RoutingMixin):
         pass  # nada passa pelos tipos de roteamento do T1
 
 
-class ProfessorCoreAdapter(ProfessorAdapterBase):
-    """Vem depois de `swcore_professor.SWCoreMixin` na MRO do nó do Core."""
+class RoutingCoreAdapter(RoutingAdapterBase):
+    """Vem depois de `swcore.SWCoreMixin` na MRO do nó do Core."""
 
     def initialize(self) -> None:
         super().initialize()
         self._core_buffer: Dict[str, dict] = {}
         sw.PSPEER_IDS[:] = list(scenario.PSPEERS)  # plano compartilhado; preenchido ao iniciar cada nó do Core
 
-    # ── O que o SwCore do professor espera do nó ──────────────────────────
+    # ── O que o SwCore do routing-ricardo espera do nó ──────────────────────────
 
     @property
     def _down(self) -> bool:
@@ -154,7 +154,7 @@ class ProfessorCoreAdapter(ProfessorAdapterBase):
         pass  # no tráfego do T1 só os satélites criam mensagens
 
 
-class ProfessorSatelliteAdapter(ProfessorAdapterBase):
+class RoutingSatelliteAdapter(RoutingAdapterBase):
     """Satélite: entrega ao hub e guarda até a confirmação."""
 
     def initialize(self) -> None:
