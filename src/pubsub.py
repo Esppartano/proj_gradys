@@ -1,7 +1,7 @@
 """
-Pub/Sub distribuído sobre o SwCore do professor (T2).
+Pub/Sub distribuído sobre o SwCore do routing-ricardo (T2).
 
-Camadas (enunciado, seção 1): o SwCore do professor (`routing/swcore_professor.py`)
+Camadas (enunciado, seção 1): o SwCore do routing-ricardo (`routing/swcore.py`)
 dá as rotas — caminho até o PSPeer mais próximo e até cada nó do Core (path
 vector nos beacons) e entrega a satélites com armazenamento até a reconexão. Este
 módulo gerencia tópicos, assinaturas e filtros, decide quem deve receber cada
@@ -46,7 +46,7 @@ criação, respeitando o filtro; ao retornar e solicitar, só as não lidas)
 - Satélite: ao acoplar, solicita as não lidas ao PSPeer mais próximo do hub,
   enviando as suas assinaturas e o que já leu. O PSPeer responde com as
   publicações da fila que passam no filtro e ainda não foram lidas, uma entrada
-  por publicação, pelo SwCore do professor, que a guarda no Core se o satélite já saiu.
+  por publicação, pelo SwCore do routing-ricardo, que a guarda no Core se o satélite já saiu.
 
 Sincronização (mensagem `pubsub_sync`; enunciado: "multicast de sincronização
 contendo as mudanças aos demais nós do core, sem retransmissão; os PSPeers
@@ -61,7 +61,7 @@ publicação (perda admitida pelo enunciado), e um satélite pode recebê-la de 
 PSPeer ao solicitar.
 
 Transporte no Core (mensagem `pubsub`): salto a salto pela RT do SwCore do
-professor (`next_hop_core`), sem ACK. Pedido de cliente vai ao PSPeer mais
+routing-ricardo (`next_hop_core`), sem ACK. Pedido de cliente vai ao PSPeer mais
 próximo (`nearest_pspeer`), escolhido pelo 1º nó do Core que o recebe. Sem rota
 (ex.: vizinho em falha), a mensagem espera no nó e é tentada de novo a cada
 SWCORE_RETRY_INTERVAL s; as seguintes para o mesmo destino esperam atrás dela
@@ -89,7 +89,7 @@ from src.config import (
     SWCORE_RETRY_INTERVAL,
 )
 from src.routing import messages as m
-from src.routing.swcore_professor import RT_CHECK_TIMER, build_core_paths
+from src.routing.swcore import RT_CHECK_TIMER, build_core_paths
 from src.routing.dock_protocol import MSG_DOCK_DELIVER
 from src.scenario import PSPEER_ANY, label, region, role, sensor_topic
 from src.sensor import MSG_SENSOR_DATA
@@ -446,7 +446,7 @@ class PubSubClient:
 # ── Nó do Core (cliente; PSPeer nos de PSPEERS) ───────────────────────────
 
 class PubSubCore(PubSubClient):
-    """Vem antes do SwCore do professor na MRO do nó do Core."""
+    """Vem antes do SwCore do routing-ricardo na MRO do nó do Core."""
 
     def initialize(self) -> None:
         super().initialize()
@@ -488,7 +488,7 @@ class PubSubCore(PubSubClient):
         # leva o que já li no tópico: ao trocar o filtro, a casa manda só o que falta
         self._ps_to_pspeer({"kind": "sub", "sub": sub, "read": sorted(self.ps_read[sub["topic"]])})
 
-    # ── Transporte no Core (RT do SwCore do professor) ────────────────────
+    # ── Transporte no Core (RT do SwCore do routing-ricardo) ────────────────────
 
     def _ps_route(self, msg: dict) -> None:
         """Entra no fim da fila do nó e a fila anda: nada ultrapassa uma mensagem
@@ -643,14 +643,14 @@ class PubSubCore(PubSubClient):
             self._ps_to_satellite(sat, unread)
 
     def _ps_push(self, subscriber: int, pubs: List[dict]) -> None:
-        """Um pacote por (publicação, assinante), como no Pub/Sub do repositório do
-        professor (routing-ricardo, `PubSubCoreMixin._ps_push`)."""
+        """Um pacote por (publicação, assinante), como no Pub/Sub do repositório
+        routing-ricardo ( `PubSubCoreMixin._ps_push`)."""
         for pub in pubs:
             body = {"kind": "deliver", "pubs": [pub]}
             self._ps_route({"msg_type": m.PUBSUB, "dest": subscriber, "hops": 0, "body": body})
 
     def _ps_to_satellite(self, sat: int, pubs: List[dict]) -> None:
-        """Entrega pelo SwCore do professor, uma entrada por publicação (como em `_ps_push`):
+        """Entrega pelo SwCore do routing-ricardo, uma entrada por publicação (como em `_ps_push`):
         direta se o satélite está acoplado aqui, senão pela RT; sem rota, fica no
         `_core_buffer` até ele reconectar."""
         for pub in pubs:

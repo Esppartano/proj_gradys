@@ -13,7 +13,7 @@ from src.scenario import APEX, FORMATION_PARENT, label
 REPAINT_INTERVAL = VIZ_SPEEDUP  # s simulados: ≈ 1 repintura por segundo na tela
 
 PROTOCOL_NAMES = {"flooding": "Flooding", "geocast": "GeoCast", "dtn": "DTN", "swcore": "SwCore",
-                  "pubsub": "Pub/Sub sobre o SwCore do professor", "swcore_prof": "SwCore do professor"}
+                  "pubsub": "Pub/Sub sobre o SwCore do routing-ricardo", "swcore_ref": "SwCore do routing-ricardo"}
 
 # Cores por papel (RGB 0-255)
 COLOR_APEX = (160, 32, 240)        # roxo: líder de mobilidade C1
@@ -123,7 +123,7 @@ class SwarmVizMixin:
             hud["Tabela"] = "; ".join(
                 f"{label(e)}:{'direto' if r == 'direct' else ('-' if r is None else label(r))}"
                 for e, (r, _) in sorted(self.table.items()))
-        if hasattr(self, "nearest_pspeer"):  # SwCore do professor
+        if hasattr(self, "nearest_pspeer"):  # SwCore do routing-ricardo
             peer, path = (None, []) if self.radio_down else self.nearest_pspeer()
             hud["PSPeer mais próximo"] = ("-" if peer is None else
                                           " → ".join(label(n) for n in [self.node_id] + path))

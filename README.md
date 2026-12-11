@@ -5,7 +5,7 @@ Trabalhos da disciplina INF2541 (PUC-Rio), num enxame de drones simulado no
 
 - **T1:** compara quatro protocolos de roteamento ([RELATORIO.md](RELATORIO.md));
 - **T2:** Pub/Sub distribuído, por tópicos com filtro de região de origem,
-  sobre o SwCore fornecido pelo professor (repositório
+  sobre o SwCore reutilizado do repositório
   [routing-ricardo](https://github.com/INF2541-Intro-Mobile-Ubiquous-Computing/routing-ricardo)),
   com falha periódica de um nó do Core ([RELATORIO_T2.md](RELATORIO_T2.md)).
 
@@ -34,7 +34,7 @@ No T2 (opção 6), os satélites começam afastados e publicam ao encontrar
 sensores (par → tópico T2, ímpar → T1); o Core publica ao acaso; todos assinam
 T1/T2 com filtro de região, e uma assinatura nova do mesmo tópico troca o filtro. Três nós do Core (C1, C4 e C8) são PSPeers: guardam
 a fila de cada tópico e as assinaturas, sincronizam-se por multicast e entregam
-pelo SwCore do professor. O cenário do T2 (satélites afastados e sensores) só
+pelo SwCore do routing-ricardo. O cenário do T2 (satélites afastados e sensores) só
 vale na opção 6.
 
 Detalhes do cenário, das decisões de projeto, dos resultados e das
@@ -79,7 +79,7 @@ Formato dos atalhos: `python main.py <opção> [modo]`
 | 3 | DTN |
 | 4 | SwCore |
 | 5 | Benchmark (todos) |
-| 6 | Pub/Sub sobre o SwCore do professor (T2) |
+| 6 | Pub/Sub sobre o SwCore do routing-ricardo (T2) |
 
 Modo: `1` = visualizador 3D (padrão) · `2` = rápido, sem browser.
 
@@ -131,7 +131,7 @@ número é o ID: 0–8 = C1–C9, 9–12 = S1–S4, 13–24 = sensores (T2).
 | `src/pacing.py` | Ritmo acelerado do modo 3D |
 | `src/routing/` | Um mixin por protocolo, mais a base comum e os formatos de mensagem |
 | `src/pubsub.py` | Pub/Sub do T2: clientes, PSPeers, sincronização e métricas |
-| `src/routing/swcore_professor.py`, `src/routing/professor_adapter.py` | SwCore fornecido pelo professor (cópia do routing-ricardo) e a integração ao nó |
+| `src/routing/swcore.py`, `src/routing/routing_adapter.py` | SwCore reutilizado (cópia do routing-ricardo) e a integração ao nó |
 | `src/sensor.py` | Sensores do T2 (par/ímpar) |
 | `tests/test_pubsub.py` | Testes funcionais TF01–TF06 e troca de filtro do T2 |
 | `src/metrics.py`, `src/motor.py` | Métricas, execução da simulação e tabela |

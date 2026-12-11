@@ -1,5 +1,5 @@
 """
-Testes funcionais do Pub/Sub sobre o SwCore do professor (enunciado do T2, TF01–TF06).
+Testes funcionais do Pub/Sub sobre o SwCore do routing-ricardo (enunciado do T2, TF01–TF06).
 
 Cada teste roda uma simulação curta (cenário do T2, sem falha de core) com as
 assinaturas e publicações aleatórias desligadas e um roteiro fixo: quem assina

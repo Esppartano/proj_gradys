@@ -1,4 +1,4 @@
-# Resultados do Pub/Sub sobre o SwCore do professor
+# Resultados do Pub/Sub sobre o SwCore do routing-ricardo
 
 | Métrica | Valor | Descrição |
 | :--- | :---: | :--- |
@@ -44,7 +44,7 @@ Critério de medição (base da métrica "Energia por entrega"; o detalhe por n�
   - **protocolo:** Pub/Sub e SwCore (pedidos, entregas, syncs, RT de satélites,
     confirmações de upload);
   - **enlace:** beacons periódicos e disparados por mudança de rota, e handshake de
-    acoplamento (`link*`); no SwCore do professor, os beacons do Core levam a RT do Core;
+    acoplamento (`link*`); no SwCore do routing-ricardo, os beacons do Core levam a RT do Core;
   - **coleta:** leituras entregues pelos sensores aos satélites (`sensor_data`).
 - **Voo:** distância = soma dos deslocamentos entre telemetrias consecutivas (a cada
   0,05 s); tempo em movimento = soma dos intervalos com deslocamento

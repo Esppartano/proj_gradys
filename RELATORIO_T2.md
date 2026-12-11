@@ -11,7 +11,7 @@ em V do T1, em duas camadas, como pede o enunciado:
 
 | Camada | Papel | Origem |
 |---|---|---|
-| **SwCore Routing** | Roteamento em múltiplos saltos, alcançabilidade dos satélites e armazenamento até a reconexão | SwCore **fornecido pelo professor**, implementado no repositório [routing-ricardo](https://github.com/INF2541-Intro-Mobile-Ubiquous-Computing/routing-ricardo) (Ricardo Leta), reutilizado sem alterar a lógica |
+| **SwCore Routing** | Roteamento em múltiplos saltos, alcançabilidade dos satélites e armazenamento até a reconexão | SwCore **reutilizado** do repositório [routing-ricardo](https://github.com/INF2541-Intro-Mobile-Ubiquous-Computing/routing-ricardo) (Ricardo Leta), reutilizado sem alterar a lógica |
 | **Pub/Sub distribuído** | Tópicos, assinaturas e filtros; decidir quem deve receber e pedir o encaminhamento ao SwCore, sem que o publicador conheça os assinantes | Implementação deste trabalho (`src/pubsub.py`) |
 
 Requisitos atendidos:
@@ -59,7 +59,7 @@ enunciado pede 30 m, igual ao alcance do rádio. Fica 1 m abaixo porque:
 
 - **Em 60 min, com 29 m:** arestas entre 28,32 e 29,82 m, nunca acima de 30 m.
   Nós de asas opostas ficam a ≥ 47,3 m e não se ouvem.
-- **Repositório do professor:** a estrela de `routing-ricardo` usa uma margem
+- **Repositório `routing-ricardo`:** a estrela usa uma margem
   parecida, de 0,75 m (`CORE_RADIUS = 29.25`, com
   `assert CORE_RADIUS < COMM_RANGE`, em `utils/common/config.py`).
 
@@ -72,14 +72,14 @@ enunciado pede 30 m, igual ao alcance do rádio. Fica 1 m abaixo porque:
 
 ---
 
-## 3. SwCore do professor (`src/routing/swcore_professor.py`)
+## 3. SwCore do routing-ricardo (`src/routing/swcore.py`)
 
 O arquivo é uma cópia do `src/swcore_mixin.py` do repositório routing-ricardo
 (commit `98392c1`). Só os imports mudaram, para apontar para os módulos deste
 projeto. O que o código espera do nó é fornecido por
-`src/routing/professor_adapter.py`.
+`src/routing/routing_adapter.py`.
 
-| Função | Como o SwCore do professor faz |
+| Função | Como o SwCore do routing-ricardo faz |
 |---|---|
 | **RT para os satélites** | Linha por satélite (`direct`, próximo salto ou `unreachable`), com versão. Conectar/desconectar gera uma atualização inundada pelo Core; cópias da mesma versão por outros vizinhos viram caminhos alternativos. |
 | **RT para o Core** | *Path vector* nos beacons: cada nó anuncia o caminho até cada outro nó do Core e monta os seus a partir dos vizinhos ouvidos há até 0,4 s. Mudou um caminho, beacon na hora. |
@@ -87,7 +87,7 @@ projeto. O que o código espera do nó é fornecido por
 | **Armazenamento** | Mensagem para satélite sem rota fica no `_core_buffer` e é tentada de novo a cada 0,25 s e quando chega um "alcançável". |
 | **Volta da falha** | `on_comm_restored()`: o nó pede aos vizinhos as linhas de satélite que perdeu. |
 
-**Integração** (no adaptador e em `src/node.py`, sem tocar no código do professor):
+**Integração** (no adaptador e em `src/node.py`, sem tocar no código reutilizado):
 
 - **Limite de saltos:** `SWCORE_MAX_HOPS` = 10, contra 8 no original. De
   ponta a ponta, o V tem 8 saltos, mais o upload e a entrega ao satélite.
@@ -134,7 +134,7 @@ cada 10 min.
 | Assinante | Como recebe |
 |---|---|
 | **Nó do Core** | O PSPeer que recebeu a assinatura dele vira o seu **PSPeer de casa**. O pedido de assinatura leva o que o nó já leu no tópico. A casa manda, em ordem e um pacote por publicação, a fila do tópico desde a criação que passa no filtro e ainda não foi lida; depois, cada publicação nova que chega à sua fila (do cliente ou por sync). Ao trocar o filtro, chega só o que falta pelo filtro novo. Se a assinatura nova cair em outro PSPeer, ele vira a casa, e o antigo deixa de ser ao receber o sync. |
-| **Satélite** | Ao acoplar, **solicita** as não lidas ao PSPeer mais próximo do hub, enviando a assinatura mais recente de cada tópico e o que já leu. O PSPeer responde, um pacote por publicação, com as publicações da fila que passam no filtro e ainda não foram lidas, menos o que mandou a ele nos últimos 2 s (um 2º pedido no mesmo contato, por uma assinatura feita acoplado, chega antes de a 1ª resposta ser lida). A resposta vai pelo SwCore do professor, que a guarda no Core se o satélite já tiver saído. |
+| **Satélite** | Ao acoplar, **solicita** as não lidas ao PSPeer mais próximo do hub, enviando a assinatura mais recente de cada tópico e o que já leu. O PSPeer responde, um pacote por publicação, com as publicações da fila que passam no filtro e ainda não foram lidas, menos o que mandou a ele nos últimos 2 s (um 2º pedido no mesmo contato, por uma assinatura feita acoplado, chega antes de a 1ª resposta ser lida). A resposta vai pelo SwCore do routing-ricardo, que a guarda no Core se o satélite já tiver saído. |
 
 Cada par (assinante, publicação) tem um só remetente. A exceção é quando o sync
 de uma troca de casa se perde numa falha (sem retransmissão): até a próxima
@@ -147,15 +147,15 @@ a fila antiga ser reenviada.
 
 | Mensagem | Caminho |
 |---|---|
-| `pubsub` | Cliente → PSPeer mais próximo (pedido de assinatura, publicação ou solicitação) e PSPeer de casa → assinante do Core. Salto a salto pela RT do Core do professor (`next_hop_core`). O pedido de satélite vai ao hub, que escolhe o PSPeer mais próximo dele. |
+| `pubsub` | Cliente → PSPeer mais próximo (pedido de assinatura, publicação ou solicitação) e PSPeer de casa → assinante do Core. Salto a salto pela RT do Core do SwCore (`next_hop_core`). O pedido de satélite vai ao hub, que escolhe o PSPeer mais próximo dele. |
 | `pubsub_sync` | PSPeer → todo o Core (multicast, seção 4.5) |
-| `routing_swcore` e `dock_deliver` | PSPeer → satélite, pelo SwCore do professor (`_core_buffer` e `_route`): `routing_swcore` entre nós do Core, `dock_deliver` do hub ao satélite |
+| `routing_swcore` e `dock_deliver` | PSPeer → satélite, pelo SwCore do routing-ricardo (`_core_buffer` e `_route`): `routing_swcore` entre nós do Core, `dock_deliver` do hub ao satélite |
 
 - **Sem ACK.** Sem rota (vizinho em falha, PSPeer inalcançável), a mensagem
   espera no nó e é tentada de novo a cada 0,25 s. As seguintes para o mesmo
   destino esperam atrás dela, para não a ultrapassar.
 - **Lote na ida, um pacote por publicação na entrega** (como no Pub/Sub do
-  repositório do professor, `routing-ricardo`, `PubSubCoreMixin._ps_push`):
+  repositório `routing-ricardo`, `PubSubCoreMixin._ps_push`):
   - **Lote:** as publicações de uma viagem de satélite vão num só pacote ao hub
     e ao PSPeer, e cada sync leva todas as mudanças num só broadcast.
   - **Entrega:** o PSPeer manda 1 pacote por (publicação, assinante), tanto ao
@@ -303,7 +303,7 @@ Base da métrica de energia por entrega (seção 6). O detalhe por nó está em
   20 m, mesma carga): em lote, 16,46 e 2,99; um pacote por publicação, 17,62 e
   4,15. Cerca de 39% a mais só no protocolo e 7% no total. A
   energia conta pacotes, não bytes: um lote custa o mesmo que uma publicação só.
-- Cerca de 76% do numerador é enlace: beacons (que, no SwCore do professor,
+- Cerca de 76% do numerador é enlace: beacons (que, no SwCore do routing-ricardo,
   levam a RT do Core) e handshake de acoplamento. O resto é protocolo, do Pub/Sub
   e do SwCore. O custo por entrega depende mais do enlace do que do Pub/Sub.
 
@@ -313,7 +313,7 @@ Base da métrica de energia por entrega (seção 6). O detalhe por nó está em
 |---|---|---|
 | **Comunicação** | Cada pacote transmitido pelo nó conta 1 (`E_TX`) e cada pacote recebido conta 0,5 (`E_RX`). Um broadcast conta uma recepção por ouvinte; um unicast só chega ao destinatário (o GrADySim não o entrega a terceiros ao alcance). O nó em falha não transmite nem recebe. A contagem é feita na entrada e na saída do rádio de cada nó, antes de qualquer protocolo, e não cria eventos. | Relativa (a mesma do T1), não joules |
 | ↳ protocolo | Pub/Sub e SwCore: pedidos, entregas, syncs, RT de satélites, confirmações de upload | |
-| ↳ enlace | Beacons (periódicos e disparados por mudança de rota) e handshake de acoplamento (`link*`). No SwCore do professor, os beacons do Core levam a RT do Core. No T1, ficavam fora da energia. | |
+| ↳ enlace | Beacons (periódicos e disparados por mudança de rota) e handshake de acoplamento (`link*`). No SwCore do routing-ricardo, os beacons do Core levam a RT do Core. No T1, ficavam fora da energia. | |
 | ↳ coleta | Leituras entregues pelos sensores aos satélites (`sensor_data`) | |
 | **Voo** | Distância = soma dos deslocamentos entre telemetrias consecutivas (a cada 0,05 s). Tempo em movimento = soma dos intervalos com deslocamento > 1 mm. Sem coeficientes físicos, porque o gasto por metro depende do drone. | m, s |
 
@@ -359,7 +359,7 @@ Base da métrica de energia por entrega (seção 6). O detalhe por nó está em
 - **Fora de ordem:**
   - **Sem falha, 22,25%; com falha, 20,90%:** a causa é a entrega em 1 pacote por publicação (seção 4.4), não a falha. O PSPeer envia no mesmo instante as publicações de uma viagem de satélite ou da fila antiga, e o GrADySim não garante a ordem de pacotes simultâneos.
   - **Com a entrega em lote** (versão anterior, mesma carga, espaçamento de 20 m): 0% sem falha e 0,10% com falha. O lote fica num pacote do começo ao fim, então a ordem de criação se mantém. Os 0,10% vinham de uma publicação cujo sync se perdeu e que chegou depois por outro caminho: outro PSPeer, uma solicitação de satélite ou a fila antiga de um assinante do Core que trocou de casa. É o efeito de "roteamento alterado durante a propagação" que o enunciado descreve.
-  - **Escolha:** seguimos o repositório do professor (1 pacote por publicação) e registramos o custo em ordem e energia (seção 7.1).
+  - **Escolha:** seguimos o repositório `routing-ricardo` (1 pacote por publicação) e registramos o custo em ordem e energia (seção 7.1).
 - **Recuperação de 0,19 s:**
   - **O que domina:** o tempo de os vizinhos voltarem a se ouvir e trocarem caminhos nos beacons.
   - **Falha durante acoplamento (até 2,9 s):** o hub que volta ainda ouve, por alguns segundos, o satélite que saiu durante a falha. A linha "direct" só cai quando ele sai do alcance. A entrega não se perde, porque o satélite ainda está ao alcance e aceita.
@@ -408,7 +408,7 @@ e TF06 falham.
 
 | Ponto do enunciado | Decisão |
 |---|---|
-| "SwCore fornecido pelo professor, só reutilizar" | Cópia do arquivo original; integração num adaptador, sem mudar a lógica |
+| Reutilizar o SwCore, sem mudar a lógica | Cópia do arquivo original; integração num adaptador, sem mudar a lógica |
 | "Multicast de sincronização [...] sem retransmissão" | Inundação pelo Core, cada nó repassa uma vez; sem reenvio nem ACK |
 | "Mudanças (novas assinaturas)" e "cópias completas dos tópicos e assinaturas" | O sync leva assinaturas e publicações novas |
 | "Recebe todas as mensagens da fila desde que foi criado" | Fila completa ao assinar; o gabarito a inclui, e a latência a mede à parte |
@@ -440,8 +440,8 @@ python -m unittest tests.test_pubsub -v
 | Arquivo | Conteúdo |
 |---|---|
 | `src/pubsub.py` | Clientes, PSPeers (fila, assinaturas, casa, sync), transporte no Core e métricas |
-| `src/routing/swcore_professor.py` | SwCore do professor (cópia do routing-ricardo) |
-| `src/routing/professor_adapter.py`, `src/routing/dock_protocol.py` | Integração do SwCore do professor ao nó deste projeto |
+| `src/routing/swcore.py` | SwCore do routing-ricardo (cópia do routing-ricardo) |
+| `src/routing/routing_adapter.py`, `src/routing/dock_protocol.py` | Integração do SwCore do routing-ricardo ao nó deste projeto |
 | `src/sensor.py` | Sensores par/ímpar |
 | `src/scenario.py` | PSPeers, sensores, falha de core, região de cada nó |
 | `src/node.py` | Ciclo dos satélites (começando afastados no T2), corte do rádio na falha, aviso de volta |
@@ -453,6 +453,6 @@ python -m unittest tests.test_pubsub -v
 
 - Enunciado do T2 e slides da disciplina INF2541 (Swarm Core, Pub/Sub
   distribuído e métricas de avaliação).
-- SwCore fornecido pelo professor: repositório
+- SwCore reutilizado: repositório
   [INF2541-Intro-Mobile-Ubiquous-Computing/routing-ricardo](https://github.com/INF2541-Intro-Mobile-Ubiquous-Computing/routing-ricardo),
   Ricardo Leta, `src/swcore_mixin.py`, commit `98392c1`.

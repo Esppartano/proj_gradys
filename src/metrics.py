@@ -42,7 +42,7 @@ from src.scenario import TREE_NEIGHBORS, failure_windows
 #   recebe conta E_RX (um broadcast conta uma recepção por ouvinte). O nó em falha
 #   não transmite nem recebe, então não conta. Os pacotes são separados em classes:
 #     enlace    = beacons e handshake de acoplamento (msg_type "link*"); no SwCore do
-#                 professor, os beacons do Core também levam a RT do Core;
+#                 routing-ricardo, os beacons do Core também levam a RT do Core;
 #     coleta    = leituras dos sensores entregues aos satélites ("sensor_data");
 #     protocolo = todo o resto (Pub/Sub e SwCore: pedidos, entregas, syncs, RT de
 #                 satélites, confirmações de upload).
@@ -84,7 +84,7 @@ class RoutingMetrics:
     # SwCore, para o tempo de recuperação após falha: (instante, receptor, remetente)
     syncs: List[Tuple[float, int, int]] = field(default_factory=list)  # SYNC aplicado
     acks: List[Tuple[float, int, int]] = field(default_factory=list)   # HOP_ACK que confirmou um dado
-    # SwCore do professor: (nó, instante, relays de que as rotas do nó dependem)
+    # SwCore do routing-ricardo: (nó, instante, relays de que as rotas do nó dependem)
     rt_snapshots: List[Tuple[int, float, frozenset]] = field(default_factory=list)
     # Energia por nó (ver critério no topo): nó → classe → pacotes; voo por nó
     node_tx: Dict[int, Dict[str, int]] = field(default_factory=dict)
@@ -205,7 +205,7 @@ METRICS = RoutingMetrics()
 
 
 def record_rt_snapshot(node: int, time: float, uses: frozenset) -> None:
-    """Chamado pelo SwCore do professor quando mudam os relays usados pelas rotas de um nó."""
+    """Chamado pelo SwCore do routing-ricardo quando mudam os relays usados pelas rotas de um nó."""
     METRICS.rt_snapshots.append((node, time, uses))
 
 

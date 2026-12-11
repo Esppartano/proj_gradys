@@ -1,5 +1,5 @@
 """
-Mensagens de acoplamento usadas pelo SwCore do professor (`swcore_professor.py`).
+Mensagens de acoplamento usadas pelo SwCore do routing-ricardo (`swcore.py`).
 
 Os nomes são os do repositório original. No original, `get_sat` consulta um
 registro global preenchido pelos satélites em tempo de execução; aqui ele lê

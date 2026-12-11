@@ -3,8 +3,8 @@ Sensores do cenário do T2 (nós estáticos ao longo dos eixos dos satélites).
 
 Enunciado: "Os sensores [...] devem ter identificadores únicos, ímpares ou pares.
 Se o satélite encontrar um sensor par, deve publicar no tópico T2; inversamente, se
-encontrar um sensor ímpar, deve publicar no tópico T1." Como no repositório do
-professor (routing-ricardo), os sensores ficam numa cruz ao longo dos eixos e o
+encontrar um sensor ímpar, deve publicar no tópico T1." Como no repositório
+routing-ricardo, os sensores ficam numa cruz ao longo dos eixos e o
 satélite coleta as leituras ao passar; o layout e o protocolo aqui são próprios.
 
 Cada sensor gera uma leitura a cada SENSOR_READING_INTERVAL s e as guarda. Ao ouvir

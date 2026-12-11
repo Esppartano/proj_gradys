@@ -51,7 +51,7 @@ class Neighbor:
         self.role = raw["role"]
         self.position = tuple(raw["pos"])
         self.angle = raw.get("angle")
-        self.rt = raw.get("rt")  # caminhos do vizinho até os outros nós do Core (SwCore do professor)
+        self.rt = raw.get("rt")  # caminhos do vizinho até os outros nós do Core (SwCore do routing-ricardo)
         self.heard_at = now
 
     def predicted(self, t: float) -> sc.Position:
