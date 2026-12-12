@@ -10,6 +10,11 @@ troca de bateria só como exemplo. Esqueleto novo: `docs/artigo_esqueleto.md`
 (draft 6); o draft 5 está em `docs/arquivo/`. As seções abaixo ficam como
 material de apoio.
 
+**Atualização (12/12/2026):** o professor pediu para não expandir demais o
+tema, não para tirar o artigo de partida. O Qi et al. 2025 volta como fonte
+[4] (artigo de partida), tratado em nível de overview como os outros, sem
+tabelas de resultado nem detalhes do algoritmo. Texto em `docs/artigo.md`.
+
 **Status (06/12/2026):** as 9 fontes abertas foram lidas; linha do tempo em
 rascunho (seção 6). Artigo e apresentação serão **em inglês**; estas notas
 ficam em português. Usamos só as fontes que temos (as pagas, 10–12, ficam de

@@ -8,18 +8,27 @@
 > thesis. The T2 scenario stays as a case study.
 > Previous version (draft 5, replacement planning) archived in
 > `docs/arquivo/artigo_esqueleto_v5.md`; its details stay in the notes.
+>
+> **Update (2026-12-12):** the professor's point was to be careful not to
+> expand the topic, not to drop the starting paper. Qi et al. 2025 returns as
+> source [4], the starting paper, treated at overview level like the others
+> (no results tables, no algorithm details). The full text in
+> `docs/artigo.md` is now the reference; this skeleton is not rewritten.
 
 **Working title (to choose):**
 - "Who Flies Where? A Taxonomy of Cooperative, Energy-Aware Path Planning for UAV Swarms" (preferred)
 - "Cooperative Path Planning and Energy Models in UAV Swarms: A Conceptual Overview"
 
-**Sources (3, open access, overview type):**
+**Sources (4, open access: three overview papers + the starting paper):**
 - [1] Beigi, Rajabi, Aghakhani 2022 — overview of energy consumption factors
   and models (arXiv:2206.10775).
 - [2] Alam, Aarafat, Hossain 2024 — short survey of multi-agent actor-critic
   (MARL) frameworks in UAV swarm networks (arXiv:2410.06627).
 - [3] Arshid et al. 2025 — PRISMA review of swarm trajectory design
   (Sensors 25(18):5877).
+- [4] Qi et al. 2025 — starting paper of the topic: multi-UAV path planning
+  with a component energy model (Scientific Reports 15:14755). Added
+  2026-12-12; not an overview paper, used as the anchor example.
 
 Page numbers below = PDF pages, checked with `pdftotext`.
 

@@ -2,7 +2,8 @@
 
 > Draft text (English), built from `docs/artigo_esqueleto.md` (draft 6).
 > Citations: [1] Beigi et al. 2022, [2] Alam et al. 2024, [3] Arshid et al.
-> 2025; page numbers are PDF pages.
+> 2025, [4] Qi et al. 2025 (starting paper of the topic); page numbers are
+> PDF pages.
 > Status: full draft (step 4 of 5); slides next.
 
 ---
@@ -11,13 +12,16 @@
 
 A UAV swarm shares its work by deciding which UAV flies which path, often
 while the mission runs, and always with limited battery capacity. This paper gives a
-short conceptual overview of the area based on three open-access reviews
-published between 2022 and 2025, on energy models, multi-agent reinforcement
-learning, and swarm trajectory design. We organize them into a taxonomy with
+short conceptual overview of the area. It starts from a 2025 paper on
+multi-UAV path planning with a detailed flight energy model, and places it
+using three open-access reviews published between 2022 and 2025, on energy
+models, multi-agent reinforcement learning, and swarm trajectory design. We
+organize these sources into a taxonomy with
 four axes: who decides (centralized or decentralized), when (offline, online
 or hybrid), how (traditional, bio-inspired, AI-based or hybrid methods), and
 with which energy model (linear, physics-based or data-driven). In the reviewed
-surveys, three gaps emerge: trajectory design treats energy qualitatively,
+sources, three gaps emerge: the trajectory-design review treats energy
+qualitatively,
 the energy cost of the messages UAVs exchange to cooperate is not quantified,
 and there is no common metric. We then classify a simulated swarm, a rotating V formation of
 nine UAVs, in the taxonomy, and show that even the simplest energy models
@@ -42,9 +46,17 @@ can fly, and how much energy a path costs depends on the model used to
 estimate it. Many models exist, and the simplest ones are the most used
 [1, pp. 5, 12].
 
+The starting point of this topic is the work of Qi et al. [4]. Several UAVs
+leave a central point, visit data collection points at different altitudes
+and return; the paths must minimize the total flight time while each UAV's
+energy stays within its battery [4, pp. 1, 3]. Unlike most planning work,
+the energy model charges each flight state separately: steady flight,
+acceleration, deceleration, turning and climbing [4, p. 1].
+
 This paper gives a short conceptual overview of the area. It does not
-propose a new algorithm; it organizes what three overview papers say into a
-taxonomy and uses it to classify a concrete swarm. It asks three questions:
+propose a new algorithm; it organizes the starting paper and three overview
+papers into a taxonomy and uses it to classify a concrete swarm. It asks three
+questions:
 
 - **Q1.** How does the literature classify cooperative path planning in UAV
   swarms: who decides, when, and how?
@@ -53,10 +65,11 @@ taxonomy and uses it to classify a concrete swarm. It asks three questions:
 - **Q3.** Where does a concrete swarm, our case study, fit in this
   classification?
 
-The sources are three open-access reviews published between 2022 and 2025:
-Beigi et al. on energy consumption factors and models [1], Alam et al. on
-multi-agent reinforcement learning in UAV swarm networks [2], and Arshid et
-al. on trajectory design for UAV swarms [3]. Section 2 presents them in
+Besides the starting paper [4], the sources are three open-access reviews
+published between 2022 and 2025: Beigi et al. on energy consumption factors
+and models [1], Alam et al. on multi-agent reinforcement learning in UAV swarm
+networks [2], and Arshid et al. on trajectory design for UAV swarms [3].
+Section 2 presents all four in
 chronological order, Section 3 builds the taxonomy, Section 4 lists gaps,
 Section 5 classifies the case-study swarm, and Section 6 concludes.
 
@@ -85,6 +98,17 @@ the works by the neural network inside the actor and the critic
 [2, pp. 2–4] and notes that existing frameworks are trained centrally and
 executed in a decentralized or distributed way [2, p. 5].
 
+**2025 — Planning: multiple UAVs with a detailed energy model.** Qi et al.
+[4], the starting paper of this topic, formulate multi-UAV path planning as a
+mixed-integer nonlinear program whose energy constraint is each UAV's
+battery [4, pp. 1, 4]. Energy is the sum of three parts: distance (acceleration,
+steady flight and deceleration, from polynomial equations fitted to empirical
+data), turning (linear in the turn angle) and climbing (proportional to the
+height gained; descending is free) [4, pp. 3–5]. They solve it with an
+improved particle swarm optimization that borrows stages from bee foraging,
+plus a 2-opt local search under the energy constraint [4, pp. 1, 6]. Payload is
+left for future work [4, p. 14].
+
 **2025 — Trajectory design: a map of the paradigms.** Arshid et al. [3]
 present a systematic (PRISMA) review of 250 works on trajectory design for UAV
 swarms. They frame the problem as a sequence: define the mission, model
@@ -93,17 +117,18 @@ UAV is a traveling salesman problem, TSP; several UAVs are a multiple TSP,
 MTSP), optimize, and test [3, p. 9]. They also compare control architectures,
 method families, decision making and collision avoidance [3, pp. 5–36].
 
-Read together (our reading, limited to these three reviews), the sources move
-from how much energy one drone spends (2022), to how multiple drones learn
-to decide together (2024), to a map of the ways a swarm can plan its paths
-(2025).
+Read together (our reading, limited to these four sources), they move from
+how much energy one drone spends (2022), to how multiple drones learn to
+decide together (2024), to a concrete multi-UAV planner with a detailed energy
+model and a map of the ways a swarm can plan its paths (2025).
 
 ---
 
 ## 3. A taxonomy of cooperative, energy-aware path planning
 
 We organize the three reviews along four axes: who decides, when, how, and
-with which energy model. Table 1 summarizes them.
+with which energy model. Table 1 summarizes them, and Section 3.5 places the
+starting paper in the taxonomy.
 
 ### 3.1 Who decides: centralized or decentralized
 
@@ -160,7 +185,8 @@ their text supports three classes (our grouping):
    as a limit on endurance or range [1, p. 12].
 2. **Physics-based (component) models.** Power is derived from the forces of
    flight, often with separate terms for take-off, hover, cruise and landing
-   [1, p. 10].
+   [1, p. 10]. The starting paper [4] uses a component model of this kind,
+   although some of its terms are fitted to measurements (see Section 2).
 3. **Data-driven models.** Power is fitted to field measurements, for example
    a nine-term regression on speed, acceleration, payload and wind [1, p. 10].
 
@@ -176,21 +202,29 @@ different, and sometimes infeasible, routes [1, p. 12].
 | Who decides | centralized / decentralized; local / collective; (MARL) centralized training, decentralized execution | [3], [2] |
 | When | offline / online / hybrid | [3] |
 | How | traditional / bio-inspired / AI-based (incl. MARL) / hybrid | [3], [2] |
-| Energy model | linear / physics-based / data-driven | [1] (our grouping) |
+| Energy model | linear / physics-based (component) / data-driven | [1] (our grouping) |
+
+In this taxonomy, the starting paper [4] is (our classification) centralized
+and offline, since one optimizer computes every UAV's path before the flight;
+its method is bio-inspired (particle swarm with bee-foraging stages) with a
+classical local search (2-opt), so close to hybrid; and its energy model is
+physics-based (component) in structure, with terms fitted to measurements.
 
 ---
 
 ## 4. Gaps
 
-Reading the three reviews against the taxonomy shows three gaps.
+Reading the four sources against the taxonomy shows three gaps.
 
 **G1 — Energy is treated qualitatively in trajectory design.** Arshid et al.
 compare methods with an energy column filled with qualitative labels (such
 as Low, Moderate or High) [3, pp. 14, 20, 28], without an energy model. On the energy side, Beigi et al.
 report that most research assumes consumption linear in time or distance
-[1, p. 12], the simplest of the three classes in Section 3.4. In the sources
-we reviewed, cooperative planning and detailed energy modeling are therefore
-studied mostly apart.
+[1, p. 12], the simplest of the three classes in Section 3.4. The starting
+paper [4] is an exception that joins multi-UAV planning with a component
+energy model, but its plan is computed offline by a single optimizer. In the
+sources we reviewed, online cooperative planning and detailed energy modeling
+are therefore studied mostly apart.
 
 **G2 — The energy cost of cooperation messages is not quantified.** A
 cooperating swarm exchanges messages all the time, and Arshid et al. note that
@@ -200,8 +234,10 @@ Beigi et al. do not list communication among the consumption factors
 example as one empirical factor of a battery-aware model [1, p. 7] or as
 transmission energy in UAV-enabled multicasting [1, pp. 9–10]. Alam et al.
 note that frequent pilot signals for channel estimation cause "a waste of resources and delays in
-communication" [2, p. 6], without numbers. None of the three quantifies the
-cost of the messages UAVs exchange in order to cooperate.
+communication" [2, p. 6], without numbers. The energy model of the starting
+paper covers flight only [4, pp. 3–5]; communication appears there only in a
+related work it cites [4, p. 2]. None of the four quantifies the cost of the
+messages UAVs exchange in order to cooperate.
 
 **G3 — No common metric.** "There is still no internationally recognised
 uniform metric for trajectory planning" [3, p. 37], which makes the methods of
@@ -238,7 +274,8 @@ fly the same 60 minutes and spend about the same. The two variants rank the
 UAVs differently, so they would also suggest different UAVs to relieve first.
 Deciding between them needs a model in which power depends on speed (the
 physics-based or data-driven classes), since the Core UAVs fly at different
-speeds (about 2.3 to 7.2 m/s). Our simulation does not implement such a model,
+speeds (about 2.3 to 7.2 m/s). The model of the starting paper [4] would not
+settle it as is, because it assumes a single cruising speed [4, p. 2]. Our simulation does not implement such a model,
 so we present this as a limitation and not as a result.
 
 **Communication.** For G2, the simulation counts packets per node, weighting
@@ -261,7 +298,8 @@ future work.
 
 ## 6. Conclusion and directions
 
-This paper organized three reviews into a taxonomy of cooperative,
+This paper organized the starting paper of the topic and three reviews into
+a taxonomy of cooperative,
 energy-aware path planning for UAV swarms, and used it to classify a
 simulated swarm. In short, the three questions can be answered as follows.
 
@@ -271,7 +309,8 @@ simulated swarm. In short, the three questions can be answered as follows.
   solving what is, for several UAVs, a multiple traveling salesman problem).
 - **Q2.** Energy models can be grouped into linear, physics-based and
   data-driven classes; according to the energy review, the majority of the
-  research assumes the linear class.
+  research assumes the linear class. The starting paper is an exception, with
+  a component model, but plans offline and centrally.
 - **Q3.** Our case-study swarm is decentralized, with fixed (offline) paths and
   online routing, no path-planning algorithm and no flight energy model. Even
   so, it shows that the choice of energy model changes which UAVs look most
@@ -300,3 +339,7 @@ work:
 3. Arshid, K.; Krayani, A.; Marcenaro, L.; Gomez, D. M.; Regazzoni, C. "Toward
    Autonomous UAV Swarm Navigation: A Review of Trajectory Design Paradigms".
    Sensors 25(18), 5877 (2025). DOI 10.3390/s25185877.
+4. Qi, Y.; Jiang, H.; Huang, G.; Yang, L.; Wang, F.; Xu, Y. "Multi-UAV path
+   planning considering multiple energy consumptions via an improved bee
+   foraging learning particle swarm optimization algorithm". Scientific
+   Reports 15, 14755 (2025). DOI 10.1038/s41598-025-99001-z.
