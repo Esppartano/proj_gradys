@@ -13,7 +13,7 @@
 
 > Bom dia / boa tarde. Meu tema é o leitmotiv D: planejamento global de
 > caminhos e gestão de energia em enxames de UAVs. É uma visão geral
-> conceitual, curta. Não proponho um algoritmo novo. Parto do artigo proposto
+> conceitual. Parto do artigo proposto
 > para o tema, situo esse artigo junto com três revisões numa taxonomia e uso
 > a taxonomia para classificar um enxame que simulamos.
 
